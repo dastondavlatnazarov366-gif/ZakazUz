@@ -1,0 +1,2748 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>O'zbekiston Hospitality — Hotels, Restaurants & Choyxonas</title>
+
+  <!-- Google Fonts: Playfair Display, Plus Jakarta Sans & Noto Sans Arabic/Cyrillic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Arabic"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            uz: {
+              turquoise: '#0D7377',
+              deep: '#063E42',
+              cyan: '#14FFEC',
+              gold: '#D4AF37',
+              saffron: '#F59E0B',
+              terracotta: '#C84B31',
+              pomegranate: '#9B1C31',
+              cobalt: '#1D4ED8',
+              parchment: '#FAF7F2',
+              sand: '#F1E9DA',
+              ink: '#162124',
+            }
+          },
+          boxShadow: {
+            'silk': '0 12px 32px -6px rgba(13, 115, 119, 0.16)',
+            'gold': '0 8px 24px -4px rgba(212, 175, 55, 0.35)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet.js for Interactive City & Venue Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Smooth Image Zoom & Loading */
+    .venue-photo {
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+    }
+    .group:hover .venue-photo {
+      transform: scale(1.06);
+    }
+
+    /* Hide scrollbar for horizontal chips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Custom Leaflet Map Photo Pins */
+    .pin-hotel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      background: #0D7377;
+      border: 2.5px solid #D4AF37;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+    .pin-restaurant {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      background: #C84B31;
+      border: 2.5px solid #FDE68A;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+    .pin-hotel:hover, .pin-restaurant:hover {
+      transform: scale(1.22);
+      z-index: 999 !important;
+    }
+  </style>
+</head>
+<body class="bg-uz-parchment text-uz-ink dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-uz-turquoise selection:text-white pb-24 md:pb-12 transition-colors duration-200">
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed top-20 end-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP STICKY GLASSMORPHIC HEADER                                        -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-b border-amber-900/10 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
+      <!-- Brand Identity -->
+      <div onclick="switchTab('hotels')" class="flex items-center gap-2.5 cursor-pointer shrink-0">
+        <div class="w-10 h-10 rounded-xl overflow-hidden border-2 border-uz-gold shadow-sm shrink-0 relative">
+          <img
+            src="https://images.unsplash.com/photo-1596484552834-6a58f850e0a1?auto=format&fit=crop&w=200&q=85"
+            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1565967511849-76a60a516170?auto=format&fit=crop&w=200&q=80'"
+            alt="Samarkand Registan Emblem"
+            class="w-full h-full object-cover"
+          />
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-serif font-extrabold text-base sm:text-xl tracking-tight text-uz-turquoise dark:text-teal-300 leading-none">O'zbekiston</span>
+            <span class="hidden xl:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200 border border-amber-300/60" data-i18n="brandTag">Stays & Dining</span>
+          </div>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400" data-i18n="brandSub">Mehmonxona & Milliy Taomlar</p>
+        </div>
+      </div>
+
+      <!-- Desktop Tab Navigation -->
+      <nav aria-label="Main Navigation" class="hidden md:flex items-center gap-1 bg-uz-sand/80 dark:bg-slate-800/90 p-1 rounded-2xl border border-amber-900/10 dark:border-slate-700">
+        <button data-tab="hotels" onclick="switchTab('hotels')" class="nav-desktop flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold transition-all">
+          <i data-lucide="bed-double" class="w-4 h-4"></i>
+          <span data-i18n="navHotels">Hotels & Stays</span>
+        </button>
+        <button data-tab="restaurants" onclick="switchTab('restaurants')" class="nav-desktop flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold transition-all">
+          <i data-lucide="utensils" class="w-4 h-4"></i>
+          <span data-i18n="navRestaurants">Restaurants</span>
+        </button>
+        <button data-tab="photos" onclick="switchTab('photos')" class="nav-desktop flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold transition-all">
+          <i data-lucide="scan-eye" class="w-4 h-4"></i>
+          <span data-i18n="navPhotos">Outside & Inside</span>
+        </button>
+        <button data-tab="map" onclick="switchTab('map')" class="nav-desktop flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold transition-all">
+          <i data-lucide="map-pin" class="w-4 h-4"></i>
+          <span data-i18n="navMap">Map</span>
+        </button>
+        <button data-tab="bookings" onclick="switchTab('bookings')" class="nav-desktop relative flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold transition-all">
+          <i data-lucide="bookmark-check" class="w-4 h-4"></i>
+          <span data-i18n="navSaved">Saved & Trips</span>
+          <span id="desktop-badge-count" class="ml-0.5 px-1.5 py-0.2 text-[10px] rounded-full bg-uz-terracotta text-white font-extrabold">0</span>
+        </button>
+      </nav>
+
+      <!-- Global Controls: Multi-Currency, 6-Language Switcher, Dark Mode -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Currency Switcher -->
+        <div class="flex items-center bg-uz-sand/90 dark:bg-slate-800 rounded-xl p-0.5 border border-amber-900/15 dark:border-slate-700" role="group" aria-label="Currency Selector">
+          <button onclick="setCurrency('USD')" data-curr="USD" class="curr-btn px-2 sm:px-2.5 py-1 rounded-lg text-xs font-extrabold transition">USD</button>
+          <button onclick="setCurrency('UZS')" data-curr="UZS" class="curr-btn px-2 sm:px-2.5 py-1 rounded-lg text-xs font-extrabold transition">UZS</button>
+          <button onclick="setCurrency('EUR')" data-curr="EUR" class="curr-btn px-2 sm:px-2.5 py-1 rounded-lg text-xs font-extrabold transition">EUR</button>
+        </div>
+
+        <!-- 6-Language Switcher Dropdown -->
+        <select id="lang-select" onchange="setLanguage(this.value)" aria-label="Language Selector" class="px-2.5 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-uz-turquoise dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-xs font-extrabold focus:outline-none focus:ring-2 focus:ring-uz-turquoise cursor-pointer">
+          <option value="en">🇬🇧 EN</option>
+          <option value="uz_lat">🇺🇿 O'zbek</option>
+          <option value="uz_cyr">🇺🇿 Ўзбек</option>
+          <option value="ru">🇷🇺 RU</option>
+          <option value="tr">🇹🇷 TR</option>
+          <option value="ar">🇸🇦 العربية</option>
+        </select>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" aria-label="Toggle Dark Mode" class="p-2 rounded-xl bg-uz-sand/90 dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-amber-200/60 dark:hover:bg-slate-700 transition">
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- REAL IRL PHOTOGRAPHY HERO BANNER                                      -->
+  <!-- ===================================================================== -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+    <div class="relative overflow-hidden rounded-3xl text-white p-6 sm:p-10 shadow-silk border border-uz-gold/40 min-h-[260px] flex items-center">
+      <!-- Real Uzbekistan Registan / Silk Road Architecture Background Photo -->
+      <img
+        src="https://images.unsplash.com/photo-1596484552834-6a58f850e0a1?auto=format&fit=crop&w=1600&q=85"
+        onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1565967511849-76a60a516170?auto=format&fit=crop&w=1600&q=80'"
+        alt="Registan Square Samarkand Uzbekistan"
+        class="absolute inset-0 w-full h-full object-cover object-center"
+      />
+      <!-- Rich Readability Overlay -->
+      <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-teal-950/80 to-slate-900/60"></div>
+
+      <div class="relative z-10 w-full flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-3 max-w-2xl">
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-xs font-bold text-amber-200">
+            <span class="w-2 h-2 rounded-full bg-uz-cyan animate-ping"></span>
+            <span data-i18n="heroBadge">Official Silk Road Hospitality & Culinary Directory</span>
+          </div>
+          <h1 class="font-serif text-2xl sm:text-4xl lg:text-[42px] font-extrabold leading-tight tracking-tight">
+            <span data-i18n="heroTitle1">Stay in Historic Madrasahs & Dine at Authentic</span>
+            <span class="text-amber-300 italic" data-i18n="heroTitle2">Uzbek Choyxonas</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-teal-50/90 leading-relaxed max-w-xl" data-i18n="heroDesc">
+            Compare boutique caravanserais, luxury hotels, legendary plov centers, and rooftop terraces across Tashkent, Samarkand, Bukhara, Khiva, and the Fergana Valley.
+          </p>
+        </div>
+
+        <!-- Live Exchange Rate & Quick Stats Glass Card -->
+        <div class="bg-slate-950/60 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 shrink-0 space-y-3 min-w-[260px]">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-teal-100 font-semibold" data-i18n="rateTitle">Live Reference Rate</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 font-bold text-[10px]" data-i18n="rateVerified">Verified UZS</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-2.5 rounded-xl bg-white/10">
+              <div class="text-amber-300 font-extrabold text-sm">12,850 UZS</div>
+              <div class="text-teal-100/80 text-[11px]">= $1.00 USD</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-white/10">
+              <div class="text-amber-300 font-extrabold text-sm">13,920 UZS</div>
+              <div class="text-teal-100/80 text-[11px]">= €1.00 EUR</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-amber-200 font-semibold pt-0.5">
+            <span data-i18n="statStays">14 Curated Stays</span>
+            <span>•</span>
+            <span data-i18n="statVenues">14 Iconic Venues</span>
+            <span>•</span>
+            <span data-i18n="statBooking">Instant Booking</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT VIEWS                                                    -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: HOTELS & STAYS (MEHMONXONALAR)                              -->
+    <!-- =================================================================== -->
+    <section id="view-hotels" class="view-panel space-y-6">
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-silk border border-amber-900/10 dark:border-slate-800 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-uz-ink dark:text-white" data-i18n="hotelsHeading">Hotels & Boutique Stays (Mehmonxonalar)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="hotelsSub">Filter by city, historic architecture style, budget tier, and verified amenities</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="hotel-results-count" class="px-3 py-1.5 rounded-full bg-teal-50 dark:bg-teal-950 text-uz-turquoise dark:text-teal-300 text-xs font-extrabold">14</span>
+            <button onclick="resetHotelFilters()" data-i18n="btnReset" class="px-3 py-1.5 rounded-xl bg-uz-sand dark:bg-slate-800 hover:bg-amber-200/70 text-xs font-bold transition">Reset</button>
+          </div>
+        </div>
+
+        <!-- Search + Dropdown Filters Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-5 relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="hotel-search"
+              oninput="renderHotels()"
+              data-i18n-placeholder="searchHotelPh"
+              placeholder="Search hotel name, Registan, Lyabi-Hauz, Amir Timur..."
+              class="w-full ps-10 pe-4 py-2.5 rounded-2xl bg-uz-parchment dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-uz-turquoise"
+            />
+          </div>
+
+          <div class="lg:col-span-3">
+            <select id="hotel-type-filter" onchange="renderHotels()" class="w-full px-3.5 py-2.5 rounded-2xl bg-uz-parchment dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-uz-turquoise">
+              <option value="all" data-i18n="optAllStayTypes">All Stay Types</option>
+              <option value="Boutique Madrasah">Boutique Madrasah / Caravanserai</option>
+              <option value="Luxury Modern">Luxury & 5-Star Modern</option>
+              <option value="Traditional Guesthouse">Traditional Guesthouse / B&B</option>
+              <option value="Eco / Yurt">Eco Resort & Desert Yurt</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <select id="hotel-price-filter" onchange="renderHotels()" class="w-full px-3.5 py-2.5 rounded-2xl bg-uz-parchment dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-uz-turquoise">
+              <option value="all" data-i18n="optAllBudgets">All Budgets</option>
+              <option value="budget">$ Value (&lt; $75)</option>
+              <option value="mid">$$ Mid-Range ($75–$160)</option>
+              <option value="luxury">$$$ Luxury ($160+)</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <select id="hotel-sort" onchange="renderHotels()" class="w-full px-3.5 py-2.5 rounded-2xl bg-uz-parchment dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-uz-turquoise">
+              <option value="rating" data-i18n="sortTopRated">Top Rated</option>
+              <option value="price-asc" data-i18n="sortPriceLow">Price: Low to High</option>
+              <option value="price-desc" data-i18n="sortPriceHigh">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- City Pills Row -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1" id="hotel-city-pills"></div>
+
+        <!-- Amenity Toggle Chips -->
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+          <span class="text-xs font-bold text-slate-400 me-1" data-i18n="lblAmenities">Amenities:</span>
+          <button onclick="toggleHotelAmenity('Breakfast Included')" data-amenity="Breakfast Included" class="hotel-amenity-chip px-3 py-1 rounded-full text-xs font-semibold border transition">☕ Breakfast Included</button>
+          <button onclick="toggleHotelAmenity('Courtyard')" data-amenity="Courtyard" class="hotel-amenity-chip px-3 py-1 rounded-full text-xs font-semibold border transition">🌿 Historic Courtyard</button>
+          <button onclick="toggleHotelAmenity('Pool')" data-amenity="Pool" class="hotel-amenity-chip px-3 py-1 rounded-full text-xs font-semibold border transition">🏊 Swimming Pool</button>
+          <button onclick="toggleHotelAmenity('Airport Transfer')" data-amenity="Airport Transfer" class="hotel-amenity-chip px-3 py-1 rounded-full text-xs font-semibold border transition">🚖 Airport Transfer</button>
+          <button onclick="toggleHotelAmenity('Halal')" data-amenity="Halal" class="hotel-amenity-chip px-3 py-1 rounded-full text-xs font-semibold border transition">🕌 100% Halal</button>
+          <button onclick="toggleHotelAmenity('Wi-Fi')" data-amenity="Wi-Fi" class="hotel-amenity-chip px-3 py-1 rounded-full text-xs font-semibold border transition">📶 High-Speed Wi-Fi</button>
+        </div>
+      </div>
+
+      <!-- Hotels Card Grid -->
+      <div id="hotels-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: RESTAURANTS & CHOYXONAS (MILLIY TAOMLAR)                    -->
+    <!-- =================================================================== -->
+    <section id="view-restaurants" class="view-panel hidden space-y-6">
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-silk border border-amber-900/10 dark:border-slate-800 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-uz-ink dark:text-white" data-i18n="restHeading">Restaurants & Choyxonas (Milliy Taomlar)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="restSub">Explore legendary plov centers, courtyard choyxonas, rooftop terraces & live signature menus</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="rest-results-count" class="px-3 py-1.5 rounded-full bg-rose-50 dark:bg-rose-950/60 text-uz-terracotta dark:text-rose-300 text-xs font-extrabold">14</span>
+            <button onclick="resetRestFilters()" data-i18n="btnReset" class="px-3 py-1.5 rounded-xl bg-uz-sand dark:bg-slate-800 hover:bg-amber-200/70 text-xs font-bold transition">Reset</button>
+          </div>
+        </div>
+
+        <!-- Search & Dropdown Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div class="lg:col-span-5 relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              type="text"
+              id="rest-search"
+              oninput="renderRestaurants()"
+              data-i18n-placeholder="searchRestPh"
+              placeholder="Search Besh Qozon, Plov, Shashlik, Rooftop, Shivit Oshi..."
+              class="w-full ps-10 pe-4 py-2.5 rounded-2xl bg-uz-parchment dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-uz-terracotta"
+            />
+          </div>
+
+          <div class="lg:col-span-3">
+            <select id="rest-style-filter" onchange="renderRestaurants()" class="w-full px-3.5 py-2.5 rounded-2xl bg-uz-parchment dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-uz-terracotta">
+              <option value="all" data-i18n="optAllDining">All Dining Styles</option>
+              <option value="Traditional Choyxona">Traditional Choyxona</option>
+              <option value="Street Food / Plov Center">Plov Center & Tandoor Hall</option>
+              <option value="Fine Dining">Fine Dining & Modern Uzbek</option>
+              <option value="Rooftop / Terrace">Rooftop & Monument Terrace</option>
+              <option value="Cafe & Bakery">Artisan Cafe & Bakery</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <select id="rest-price-filter" onchange="renderRestaurants()" class="w-full px-3.5 py-2.5 rounded-2xl bg-uz-parchment dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-uz-terracotta">
+              <option value="all" data-i18n="optAllPrices">All Price Ranges</option>
+              <option value="$">$ Street / Casual</option>
+              <option value="$$">$$ Mid-Range</option>
+              <option value="$$$">$$$ Upscale</option>
+            </select>
+          </div>
+
+          <div class="lg:col-span-2">
+            <select id="rest-sort" onchange="renderRestaurants()" class="w-full px-3.5 py-2.5 rounded-2xl bg-uz-parchment dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-uz-terracotta">
+              <option value="rating" data-i18n="sortTopRated">Highest Rated</option>
+              <option value="bill-asc" data-i18n="sortPriceLow">Avg Bill: Low to High</option>
+              <option value="bill-desc" data-i18n="sortPriceHigh">Avg Bill: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- City Pills Row -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1" id="rest-city-pills"></div>
+
+        <!-- Specialty / Dietary Filter Chips -->
+        <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+          <span class="text-xs font-bold text-slate-400 me-1" data-i18n="lblSpecialties">Specialties:</span>
+          <button onclick="toggleRestTag('Osh / Plov')" data-rest-tag="Osh / Plov" class="rest-tag-chip px-3 py-1 rounded-full text-xs font-semibold border transition">🍚 Osh / Plov</button>
+          <button onclick="toggleRestTag('Shashlik & Tandoor')" data-rest-tag="Shashlik & Tandoor" class="rest-tag-chip px-3 py-1 rounded-full text-xs font-semibold border transition">🔥 Shashlik & Tandoor</button>
+          <button onclick="toggleRestTag('Lagman & Manti')" data-rest-tag="Lagman & Manti" class="rest-tag-chip px-3 py-1 rounded-full text-xs font-semibold border transition">🥟 Lagman & Manti</button>
+          <button onclick="toggleRestTag('Vegetarian-Friendly')" data-rest-tag="Vegetarian-Friendly" class="rest-tag-chip px-3 py-1 rounded-full text-xs font-semibold border transition">🥗 Vegetarian-Friendly</button>
+          <button onclick="toggleRestTag('Halal Certified')" data-rest-tag="Halal Certified" class="rest-tag-chip px-3 py-1 rounded-full text-xs font-semibold border transition">🕌 Halal Certified</button>
+        </div>
+      </div>
+
+      <!-- Restaurants Card Grid -->
+      <div id="restaurants-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2B: DEDICATED OUTSIDE & INSIDE RESTAURANT PHOTO SECTION        -->
+    <!-- =================================================================== -->
+    <section id="view-photos" class="view-panel hidden space-y-6">
+      <div class="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-silk border border-amber-900/10 dark:border-slate-800 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-uz-turquoise dark:text-teal-300" data-i18n="photoSectionBadge">Exterior Architecture & Interior Ambiance</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-uz-ink dark:text-white" data-i18n="photoSectionHeading">Outside & Inside Restaurant Gallery</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="photoSectionSub">Inspect how each Uzbek restaurant or choyxona looks from the outside and inside before you visit</p>
+          </div>
+
+          <!-- View Mode Filter Buttons -->
+          <div class="flex flex-wrap items-center gap-1.5 bg-uz-parchment dark:bg-slate-800 p-1.5 rounded-2xl border border-amber-900/10 dark:border-slate-700">
+            <button onclick="setPhotoViewMode('all')" data-pmode="all" class="photo-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition" data-i18n="viewAll">All Views</button>
+            <button onclick="setPhotoViewMode('outside')" data-pmode="outside" class="photo-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition" data-i18n="viewOutside">Outside View</button>
+            <button onclick="setPhotoViewMode('inside')" data-pmode="inside" class="photo-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition" data-i18n="viewInside">Inside View</button>
+            <button onclick="setPhotoViewMode('compare')" data-pmode="compare" class="photo-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition" data-i18n="viewCompare">Side-by-Side Compare</button>
+          </div>
+        </div>
+
+        <!-- City Filter Pills for Outside/Inside Gallery -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1" id="photo-city-pills"></div>
+      </div>
+
+      <!-- Outside & Inside Gallery Grid -->
+      <div id="outside-inside-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: INTERACTIVE MAP & CITY DISTRICT EXPLORER                    -->
+    <!-- =================================================================== -->
+    <section id="view-map" class="view-panel hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-silk border border-amber-900/10 dark:border-slate-800 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold" data-i18n="mapHeading">Silk Road Hospitality Map & District Explorer</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="mapSub">Tap any city button to fly there, or click turquoise (Hotel) and terracotta (Restaurant) pins to inspect & book</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="flyToCity('all')" class="px-3 py-1.5 rounded-xl bg-uz-turquoise text-white text-xs font-bold shadow-sm hover:opacity-90" data-i18n="cityAll">All Uzbekistan</button>
+            <button onclick="flyToCity('Tashkent')" class="px-3 py-1.5 rounded-xl bg-uz-sand dark:bg-slate-800 hover:bg-amber-200/70 text-xs font-bold">Tashkent</button>
+            <button onclick="flyToCity('Samarkand')" class="px-3 py-1.5 rounded-xl bg-uz-sand dark:bg-slate-800 hover:bg-amber-200/70 text-xs font-bold">Samarkand</button>
+            <button onclick="flyToCity('Bukhara')" class="px-3 py-1.5 rounded-xl bg-uz-sand dark:bg-slate-800 hover:bg-amber-200/70 text-xs font-bold">Bukhara</button>
+            <button onclick="flyToCity('Khiva')" class="px-3 py-1.5 rounded-xl bg-uz-sand dark:bg-slate-800 hover:bg-amber-200/70 text-xs font-bold">Khiva</button>
+            <button onclick="flyToCity('Fergana Valley')" class="px-3 py-1.5 rounded-xl bg-uz-sand dark:bg-slate-800 hover:bg-amber-200/70 text-xs font-bold">Fergana</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-4 text-xs font-bold">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded-full bg-uz-turquoise border-2 border-uz-gold"></span>
+              <span data-i18n="legendHotels">Hotels & Madrasahs</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded-full bg-uz-terracotta border-2 border-amber-200"></span>
+              <span data-i18n="legendRest">Restaurants & Choyxonas</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold">
+              <input type="checkbox" id="map-show-hotels" checked onchange="updateMapMarkers()" class="accent-uz-turquoise rounded" />
+              <span data-i18n="chkShowHotels">Show Hotels</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold">
+              <input type="checkbox" id="map-show-rest" checked onchange="updateMapMarkers()" class="accent-uz-terracotta rounded" />
+              <span data-i18n="chkShowRest">Show Restaurants</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="hospitality-map" class="w-full h-[380px] sm:h-[470px] rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 z-10"></div>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="font-serif text-xl sm:text-2xl font-bold" data-i18n="districtHeading">Neighborhood & Landmark Proximity Guide</h3>
+        <div id="district-guide-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: SAVED FAVORITES & MY BOOKINGS                               -->
+    <!-- =================================================================== -->
+    <section id="view-bookings" class="view-panel hidden space-y-8">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-silk border border-amber-900/10 dark:border-slate-800 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-uz-turquoise dark:text-teal-300" data-i18n="itineraryTag">Confirmed Itinerary</span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold" data-i18n="bookingsHeading">My Hotel Stays & Table Reservations</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="bookingsSub">Your simulated bookings with instant confirmation vouchers in your chosen currency</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="switchTab('hotels')" class="px-4 py-2 rounded-xl bg-uz-turquoise text-white text-xs font-bold hover:opacity-90 transition" data-i18n="btnAddHotel">+ Book Hotel</button>
+            <button onclick="switchTab('restaurants')" class="px-4 py-2 rounded-xl bg-uz-terracotta text-white text-xs font-bold hover:opacity-90 transition" data-i18n="btnAddTable">+ Reserve Table</button>
+          </div>
+        </div>
+
+        <div id="bookings-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-silk border border-amber-900/10 dark:border-slate-800 space-y-5">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-uz-terracotta dark:text-amber-400" data-i18n="shortlistTag">Personal Shortlist</span>
+          <h3 class="font-serif text-2xl font-bold"><span data-i18n="favHeading">Saved Favorites</span> (<span id="saved-shortlist-count">0</span>)</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400" data-i18n="favSub">Tap the heart icon on any hotel or restaurant card to compare them here</p>
+        </div>
+
+        <div id="favorites-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MOBILE BOTTOM NAVIGATION BAR                                          -->
+  <!-- ===================================================================== -->
+  <nav aria-label="Mobile Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-amber-900/15 dark:border-slate-800 px-1 py-1.5 shadow-xl">
+    <div class="grid grid-cols-5 gap-0.5">
+      <button data-tab="hotels" onclick="switchTab('hotels')" class="nav-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition">
+        <i data-lucide="bed-double" class="w-4 h-4 mb-0.5"></i>
+        <span data-i18n="navHotelsShort">Hotels</span>
+      </button>
+      <button data-tab="restaurants" onclick="switchTab('restaurants')" class="nav-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition">
+        <i data-lucide="utensils" class="w-4 h-4 mb-0.5"></i>
+        <span data-i18n="navRestShort">Dining</span>
+      </button>
+      <button data-tab="photos" onclick="switchTab('photos')" class="nav-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition">
+        <i data-lucide="scan-eye" class="w-4 h-4 mb-0.5"></i>
+        <span data-i18n="navPhotosShort">Out/In</span>
+      </button>
+      <button data-tab="map" onclick="switchTab('map')" class="nav-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition">
+        <i data-lucide="map-pin" class="w-4 h-4 mb-0.5"></i>
+        <span data-i18n="navMapShort">Map</span>
+      </button>
+      <button data-tab="bookings" onclick="switchTab('bookings')" class="nav-mobile relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition">
+        <i data-lucide="bookmark-check" class="w-4 h-4 mb-0.5"></i>
+        <span data-i18n="navSavedShort">Trips</span>
+        <span id="mobile-badge-count" class="absolute top-1 right-2 px-1.5 text-[9px] rounded-full bg-uz-terracotta text-white font-extrabold">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- FULL-SCREEN OUTSIDE / INSIDE PHOTO LIGHTBOX VIEWER                  -->
+  <!-- ===================================================================== -->
+  <div id="photo-lightbox" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/90 backdrop-blur-md p-4" onclick="closePhotoLightbox()">
+    <div class="relative w-full max-w-4xl bg-slate-900 rounded-3xl overflow-hidden border border-uz-gold/40 shadow-2xl text-white" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between px-5 py-3.5 bg-black/50 border-b border-white/10">
+        <div class="flex items-center gap-2.5">
+          <span id="lightbox-mode-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-uz-turquoise text-white">OUTSIDE</span>
+          <div>
+            <h3 id="lightbox-title" class="font-serif text-base sm:text-lg font-bold leading-tight">Restaurant Name</h3>
+            <p id="lightbox-sub" class="text-[11px] text-slate-300">City • District</p>
+          </div>
+        </div>
+        <button onclick="closePhotoLightbox()" aria-label="Close Lightbox" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="relative bg-black flex items-center justify-center min-h-[280px] sm:min-h-[420px]">
+        <img id="lightbox-img" src="" alt="" onerror="handleImgFallback(this)" class="w-full max-h-[65vh] object-cover" />
+
+        <button onclick="stepLightbox(-1)" aria-label="Previous View" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-black/85 border border-white/20 flex items-center justify-center text-white transition">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <button onclick="stepLightbox(1)" aria-label="Next View" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/60 hover:bg-black/85 border border-white/20 flex items-center justify-center text-white transition">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 bg-slate-950/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p id="lightbox-caption" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="switchLightboxSide('outside')" id="lb-btn-outside" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition" data-i18n="badgeOutside">Outside View</button>
+          <button onclick="switchLightboxSide('inside')" id="lb-btn-inside" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition" data-i18n="badgeInside">Inside View</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- HOTEL DETAIL & INSTANT ROOM BOOKING MODAL                             -->
+  <!-- ===================================================================== -->
+  <div id="hotel-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm p-0 sm:p-4" onclick="closeModal('hotel-modal')">
+    <div id="hotel-modal-content" class="bg-white dark:bg-slate-900 w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl border border-uz-gold/40" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- RESTAURANT DETAIL, SIGNATURE MENU & TABLE RESERVATION MODAL           -->
+  <!-- ===================================================================== -->
+  <div id="rest-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm p-0 sm:p-4" onclick="closeModal('rest-modal')">
+    <div id="rest-modal-content" class="bg-white dark:bg-slate-900 w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl shadow-2xl border border-uz-gold/40" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT DATA & APPLICATION ENGINE                                  -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 0. RELIABLE IMAGE FALLBACK HELPER
+    // -----------------------------------------------------------------------
+    function handleImgFallback(imgEl) {
+      if (imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = 'true';
+      const label = encodeURIComponent(imgEl.alt || 'Uzbekistan Venue');
+      imgEl.src = `https://placehold.co/900x560/0D7377/FFFFFF?text=${label}`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. CURRENCY & 6-LANGUAGE LOCALIZATION CONFIGURATION
+    // -----------------------------------------------------------------------
+    const RATES = {
+      USD: { symbol: '$', rate: 1, decimals: 0 },
+      UZS: { symbol: 'UZS', rate: 12850, decimals: 0 },
+      EUR: { symbol: '€', rate: 0.92, decimals: 0 }
+    };
+
+    const I18N = {
+      en: {
+        dir: 'ltr',
+        brandSub: 'Mehmonxona & Milliy Taomlar',
+        navHotels: 'Hotels & Stays',
+        navRestaurants: 'Restaurants',
+        navPhotos: 'Outside & Inside',
+        navMap: 'Map',
+        navSaved: 'Saved & Trips',
+        navHotelsShort: 'Hotels',
+        navRestShort: 'Dining',
+        navPhotosShort: 'Out/In',
+        navMapShort: 'Map',
+        navSavedShort: 'Trips',
+        heroBadge: 'Official Silk Road Hospitality & Culinary Directory',
+        heroTitle1: 'Stay in Historic Madrasahs & Dine at Authentic',
+        heroTitle2: 'Uzbek Choyxonas',
+        heroDesc: 'Compare boutique caravanserais, luxury hotels, legendary plov centers, and rooftop terraces across Tashkent, Samarkand, Bukhara, Khiva, and the Fergana Valley.',
+        hotelsHeading: 'Hotels & Boutique Stays (Mehmonxonalar)',
+        restHeading: 'Restaurants & Choyxonas (Milliy Taomlar)',
+        photoSectionBadge: 'Exterior Architecture & Interior Ambiance',
+        photoSectionHeading: 'Outside & Inside Restaurant Gallery',
+        photoSectionSub: 'Inspect how each Uzbek restaurant or choyxona looks from the outside and inside before you visit',
+        viewAll: 'All Views',
+        viewOutside: 'Outside View',
+        viewInside: 'Inside View',
+        viewCompare: 'Side-by-Side Compare',
+        badgeOutside: 'OUTSIDE',
+        badgeInside: 'INSIDE',
+        openVenueBtn: 'Menu & Reserve'
+      },
+      uz_lat: {
+        dir: 'ltr',
+        brandSub: "Ipak Yo'li Mehmondo'stligi",
+        navHotels: 'Mehmonxonalar',
+        navRestaurants: 'Restoranlar',
+        navPhotos: 'Tashqaridan / Ichkaridan',
+        navMap: 'Xarita',
+        navSaved: 'Saqlangan',
+        navHotelsShort: 'Mehmon',
+        navRestShort: 'Ovqat',
+        navPhotosShort: 'Tash/Ich',
+        navMapShort: 'Xarita',
+        navSavedShort: 'Bron',
+        heroBadge: "O'zbekiston Mehmonxonalar va Milliy Taomlar Katalogi",
+        heroTitle1: 'Qadimiy Madrasalarda Tunang va Haqiqiy',
+        heroTitle2: "O'zbek Choyxonalarida Mehmon Bo'ling",
+        heroDesc: "Toshkent, Samarqand, Buxoro, Xiva va Farg'ona vodiysidagi eng sara mehmonxonalar, osh markazlari va restoranlarni tashqaridan va ichkaridan ko'ring.",
+        hotelsHeading: 'Mehmonxonalar va Karvonsaroylar',
+        restHeading: 'Restoranlar va Milliy Choyxonalar',
+        photoSectionBadge: "Tashqi Ko'rinish va Ichki Muhit",
+        photoSectionHeading: 'Restoranlar Tashqaridan va Ichkaridan',
+        photoSectionSub: "Har bir restoran yoki choyxonaning tashqi fasadi, hovlisi va ichki zalini oldindan ko'rib chiqing",
+        viewAll: "Barcha Ko'rinish",
+        viewOutside: 'Tashqaridan',
+        viewInside: 'Ichkaridan',
+        viewCompare: 'Yonma-Yon Solishtirish',
+        badgeOutside: 'TASHQARIDAN',
+        badgeInside: 'ICHKARIDAN',
+        openVenueBtn: 'Menyu va Bron'
+      },
+      uz_cyr: {
+        dir: 'ltr',
+        brandSub: 'Ипак Йўли Меҳмондўстлиги',
+        navHotels: 'Меҳмонхоналар',
+        navRestaurants: 'Ресторанлар',
+        navPhotos: 'Ташқаридан / Ичкаридан',
+        navMap: 'Харита',
+        navSaved: 'Сақланган',
+        navHotelsShort: 'Меҳмон',
+        navRestShort: 'Овқат',
+        navPhotosShort: 'Таш/Ич',
+        navMapShort: 'Харита',
+        navSavedShort: 'Брон',
+        heroBadge: 'Ўзбекистон Меҳмонхоналар ва Миллий Таомлар Каталоги',
+        heroTitle1: 'Қадимий Мадрасаларда Тунанг ва Ҳақиқий',
+        heroTitle2: 'Ўзбек Чойхоналарида Меҳмон Бўлинг',
+        heroDesc: 'Тошкент, Самарқанд, Бухоро, Хива ва Фарғона водийсидаги энг сара меҳмонхоналар, ош марказлари ва ресторанларни ташқаридан ва ичкаридан кўринг.',
+        hotelsHeading: 'Меҳмонхоналар ва Карвонсаройлар',
+        restHeading: 'Ресторанлар ва Миллий Чойхоналар',
+        photoSectionBadge: 'Ташқи Кўриниш ва Ички Муҳит',
+        photoSectionHeading: 'Ресторанлар Ташқаридан ва Ичкаридан',
+        photoSectionSub: 'Ҳар бир ресторан ёки чойхонанинг ташқи фасади, ҳовлиси ва ички залини олдиндан кўриб чиқинг',
+        viewAll: 'Барча Кўриниш',
+        viewOutside: 'Ташқаридан',
+        viewInside: 'Ичкаридан',
+        viewCompare: 'Ёнма-Ён Солиштириш',
+        badgeOutside: 'ТАШҚАРИДАН',
+        badgeInside: 'ИЧКАРИДАН',
+        openVenueBtn: 'Меню ва Брон'
+      },
+      ru: {
+        dir: 'ltr',
+        brandSub: 'Отели, Чайханы и Национальная Кухня',
+        navHotels: 'Отели и Жильё',
+        navRestaurants: 'Рестораны',
+        navPhotos: 'Снаружи и Внутри',
+        navMap: 'Карта',
+        navSaved: 'Избранное',
+        navHotelsShort: 'Отели',
+        navRestShort: 'Еда',
+        navPhotosShort: 'Вид',
+        navMapShort: 'Карта',
+        navSavedShort: 'Брони',
+        heroBadge: 'Путеводитель по Отелям и Ресторанам Узбекистана',
+        heroTitle1: 'Останавливайтесь в Исторических Медресе и Ужинайте в',
+        heroTitle2: 'Узбекских Чайханах',
+        heroDesc: 'Изучайте фасады и интерьеры лучших ресторанов, центров плова и отелей Ташкента, Самарканда, Бухары, Хивы и Ферганской долины.',
+        hotelsHeading: 'Отели и Бутик-Резиденции',
+        restHeading: 'Рестораны и Национальные Чайханы',
+        photoSectionBadge: 'Экстерьер и Атмосфера Залов',
+        photoSectionHeading: 'Рестораны Снаружи и Внутри',
+        photoSectionSub: 'Посмотрите на вход, дворик и внутренний зал каждого ресторана или чайханы до посещения',
+        viewAll: 'Все Виды',
+        viewOutside: 'Снаружи',
+        viewInside: 'Внутри',
+        viewCompare: 'Рядом (Сравнение)',
+        badgeOutside: 'СНАРУЖИ',
+        badgeInside: 'ВНУТРИ',
+        openVenueBtn: 'Меню и Бронь'
+      },
+      tr: {
+        dir: 'ltr',
+        brandSub: 'İpek Yolu Otelleri ve Lezzet Rehberi',
+        navHotels: 'Oteller & Konaklama',
+        navRestaurants: 'Restoranlar',
+        navPhotos: 'Dışı ve İçi',
+        navMap: 'Harita',
+        navSaved: 'Kaydedilenler',
+        navHotelsShort: 'Oteller',
+        navRestShort: 'Yemek',
+        navPhotosShort: 'Dış/İç',
+        navMapShort: 'Harita',
+        navSavedShort: 'Turlar',
+        heroBadge: 'Özbekistan Otel ve Geleneksel Mutfak Rehberi',
+        heroTitle1: 'Tarihi Medreselerde Kalın ve Otantik',
+        heroTitle2: 'Özbek Çayhanelerinde Ağırlanın',
+        heroDesc: 'Taşkent, Semerkant, Buhara, Hive ve Fergana Vadisi’ndeki en iyi otelleri, aş merkezlerini ve restoranları dışarıdan ve içeriden inceleyin.',
+        hotelsHeading: 'Oteller ve Butik Konaklamalar',
+        restHeading: 'Restoranlar ve Çayhaneler',
+        photoSectionBadge: 'Dış Mimari ve İç Mekan Atmosferi',
+        photoSectionHeading: 'Restoranlar Dışarıdan ve İçeriden',
+        photoSectionSub: 'Gitmeden önce her restoran veya çayhanenin dış cephesini, avlusunu ve iç mekanını görün',
+        viewAll: 'Tüm Görünümler',
+        viewOutside: 'Dışarıdan',
+        viewInside: 'İçeriden',
+        viewCompare: 'Yan Yana Karşılaştır',
+        badgeOutside: 'DIŞARIDAN',
+        badgeInside: 'İÇERİDEN',
+        openVenueBtn: 'Menü ve Rezervasyon'
+      },
+      ar: {
+        dir: 'rtl',
+        brandSub: 'فنادق ومطاعم وشايخانات أوزبكستان',
+        navHotels: 'الفنادق والإقامة',
+        navRestaurants: 'المطاعم',
+        navPhotos: 'من الخارج والداخل',
+        navMap: 'الخريطة',
+        navSaved: 'المحفوظات',
+        navHotelsShort: 'فنادق',
+        navRestShort: 'مطاعم',
+        navPhotosShort: 'خارج/داخل',
+        navMapShort: 'خريطة',
+        navSavedShort: 'حجوزات',
+        heroBadge: 'دليل الضيافة والمطبخ الأوزبكي على طريق الحرير',
+        heroTitle1: 'أقم في المدارس التاريخية وتذوق أشهى الأطباق في',
+        heroTitle2: 'الشايخانات الأوزبكية',
+        heroDesc: 'استكشف واجهات المطاعم والباحات الداخلية وقاعات الطعام في طشقند وسمرقند وبخارى وخiva ووادي فرغانة.',
+        hotelsHeading: 'الفنادق والإقامات التراثية',
+        restHeading: 'المطاعم والشايخانات التقليدية',
+        photoSectionBadge: 'العمارة الخارجية والأجواء الداخلية',
+        photoSectionHeading: 'المطاعم من الخارج والداخل',
+        photoSectionSub: 'شاهد شكل كل مطعم أو شايخانة من الخارج والداخل قبل زيارتك',
+        viewAll: 'جميع المشاهد',
+        viewOutside: 'من الخارج',
+        viewInside: 'من الداخل',
+        viewCompare: 'مقارنة جنبًا إلى جنب',
+        badgeOutside: 'من الخارج',
+        badgeInside: 'من الداخل',
+        openVenueBtn: 'القائمة والحجز'
+      }
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. REALISTIC UZBEKISTAN HOTELS DATASET (14 VENUES WITH IRL PHOTOS)
+    // -----------------------------------------------------------------------
+    const HOTELS = [
+      {
+        id: 'h-silkroad-minyoun',
+        name: 'Silk Road by Minyoun',
+        uzName: 'Ipak Yo‘li Minyoun Mehmonxonasi',
+        city: 'Samarkand',
+        district: 'Silk Road Samarkand Rowing Canal',
+        landmarkDist: '12 min drive to Registan Square',
+        type: 'Luxury Modern',
+        tier: 'luxury',
+        baseUsd: 215,
+        rating: 4.9,
+        reviews: 642,
+        coords: [39.6695, 67.0432],
+        photos: [PHOTOS.hotelPool, PHOTOS.luxuryRoom1, PHOTOS.registan],
+        badge: '5-Star Flagship Resort',
+        amenities: ['Breakfast Included', 'Pool', 'Airport Transfer', 'Halal', 'Wi-Fi'],
+        description: 'Overlooking the scenic Samarkand Rowing Canal and Eternal City complex, this flagship 5-star resort blends contemporary Uzbek craftsmanship with expansive spa facilities, indoor/outdoor pools, and panoramic dining.',
+        rooms: [
+          { name: 'Deluxe Canal View King', usd: 215, size: '42 m²', perks: 'Balcony, Buffet Breakfast' },
+          { name: 'Silk Road Executive Suite', usd: 340, size: '68 m²', perks: 'Lounge Access, Spa Entry' },
+          { name: 'Presidential Timurid Villa', usd: 620, size: '130 m²', perks: 'Private Butler, Chauffeur' }
+        ]
+      },
+      {
+        id: 'h-bibikhanym',
+        name: 'Bibi-Khanym Hotel',
+        uzName: 'Bibi-Xonim Butik Mehmonxonasi',
+        city: 'Samarkand',
+        district: 'Tashkent Street Pedestrian Zone',
+        landmarkDist: '150m from Bibi-Khanym Mosque & Siab Bazaar',
+        type: 'Boutique Madrasah',
+        tier: 'mid',
+        baseUsd: 118,
+        rating: 4.8,
+        reviews: 518,
+        coords: [39.6602, 66.9794],
+        photos: [PHOTOS.samarkandDome, PHOTOS.courtyard1, PHOTOS.boutiqueSuite],
+        badge: 'Rooftop Dome Views',
+        amenities: ['Breakfast Included', 'Courtyard', 'Airport Transfer', 'Halal', 'Wi-Fi'],
+        description: 'Steps away from the monumental turquoise domes of Bibi-Khanym Mosque, this beloved boutique hotel features hand-carved walnut columns, a tranquil mulberry courtyard, and a rooftop breakfast terrace gazing directly at Timurid architecture.',
+        rooms: [
+          { name: 'Carved Wood Twin / Double', usd: 118, size: '26 m²', perks: 'Courtyard Access, Homemade Breakfast' },
+          { name: 'Dome-View Terrace Deluxe', usd: 155, size: '34 m²', perks: 'Direct Bibi-Khanym View' }
+        ]
+      },
+      {
+        id: 'h-platan-boutique',
+        name: 'Platan Boutique Hotel',
+        uzName: 'Platan Butik Mehmonxonasi',
+        city: 'Samarkand',
+        district: 'Pushkin Street Historic Center',
+        landmarkDist: '10 min walk to Gur-e-Amir Mausoleum',
+        type: 'Traditional Guesthouse',
+        tier: 'mid',
+        baseUsd: 95,
+        rating: 4.7,
+        reviews: 390,
+        coords: [39.6474, 66.9615],
+        photos: [PHOTOS.courtyard2, PHOTOS.boutiqueSuite, PHOTOS.registan],
+        badge: 'Garden Sanctuary',
+        amenities: ['Breakfast Included', 'Courtyard', 'Halal', 'Wi-Fi'],
+        description: 'Tucked beneath centuries-old plane (platan) trees in central Samarkand, offering warm Uzbek hospitality, suzani-draped suites, and immediate access to one of the city’s most celebrated courtyard restaurants.',
+        rooms: [
+          { name: 'Garden Standard Double', usd: 95, size: '24 m²', perks: 'Garden View, Breakfast Included' },
+          { name: 'Suzani Heritage Junior Suite', usd: 135, size: '38 m²', perks: 'Sitting Area, Late Checkout' }
+        ]
+      },
+      {
+        id: 'h-hyatt-tashkent',
+        name: 'Hyatt Regency Tashkent',
+        uzName: 'Hyatt Regency Toshkent',
+        city: 'Tashkent',
+        district: 'Navoi Street / Mustaqillik',
+        landmarkDist: '400m from Amir Timur Square & Alisher Navoi Opera',
+        type: 'Luxury Modern',
+        tier: 'luxury',
+        baseUsd: 245,
+        rating: 4.9,
+        reviews: 812,
+        coords: [41.3168, 69.2788],
+        photos: [PHOTOS.luxuryRoom2, PHOTOS.hotelPool, PHOTOS.tashkentCity],
+        badge: 'Capital 5-Star Icon',
+        amenities: ['Breakfast Included', 'Pool', 'Airport Transfer', 'Halal', 'Wi-Fi'],
+        description: 'Located in the diplomatic and cultural heart of Tashkent next to the National Library, featuring spacious modern rooms, an indoor lap pool, world-class Khiva restaurant, and rooftop Sette bar.',
+        rooms: [
+          { name: 'Regency King Room', usd: 245, size: '35 m²', perks: 'City View, Spa & Pool Access' },
+          { name: 'Regency Club Deluxe', usd: 310, size: '42 m²', perks: 'Club Lounge, Evening Canapés' },
+          { name: 'Diplomatic Suite', usd: 540, size: '85 m²', perks: 'Panoramic View, Airport Limo' }
+        ]
+      },
+      {
+        id: 'h-lotte-tashkent',
+        name: 'Lotte City Hotel Tashkent Palace',
+        uzName: 'Lotte Tashkent Palace Mehmonxonasi',
+        city: 'Tashkent',
+        district: 'Buyuk Turon Street',
+        landmarkDist: 'Directly opposite Alisher Navoi Opera Theatre',
+        type: 'Luxury Modern',
+        tier: 'mid',
+        baseUsd: 148,
+        rating: 4.6,
+        reviews: 530,
+        coords: [41.3092, 69.2719],
+        photos: [PHOTOS.courtyard1, PHOTOS.luxuryRoom1, PHOTOS.tashkentCity],
+        badge: '1958 Heritage Landmark',
+        amenities: ['Breakfast Included', 'Pool', 'Courtyard', 'Airport Transfer', 'Wi-Fi'],
+        description: 'Built in 1958 as a national architectural monument, Tashkent Palace surrounds a lush open-air swimming pool courtyard and sits steps from Broadway Alley and Mustaqillik Square.',
+        rooms: [
+          { name: 'Superior Courtyard Twin', usd: 148, size: '28 m²', perks: 'Pool Courtyard View, Breakfast' },
+          { name: 'Opera View Suite', usd: 220, size: '52 m²', perks: 'Balcony facing Navoi Theatre' }
+        ]
+      },
+      {
+        id: 'h-art-eco-tashkent',
+        name: 'Art Eco Hotel Tashkent',
+        uzName: 'Art Eco Mehmonxonasi',
+        city: 'Tashkent',
+        district: 'Yakkasaray District',
+        landmarkDist: '8 min drive to Tashkent International Airport',
+        type: 'Traditional Guesthouse',
+        tier: 'budget',
+        baseUsd: 64,
+        rating: 4.7,
+        reviews: 285,
+        coords: [41.2845, 69.2612],
+        photos: [PHOTOS.boutiqueSuite, PHOTOS.courtyard2, PHOTOS.silkTextiles],
+        badge: 'Best Value in Capital',
+        amenities: ['Breakfast Included', 'Courtyard', 'Airport Transfer', 'Halal', 'Wi-Fi'],
+        description: 'A cozy, art-filled boutique stay decorated with Rishtan ceramics and hand-woven textiles, offering complimentary herbal tea in a peaceful inner garden.',
+        rooms: [
+          { name: 'Cozy Artisan Double', usd: 64, size: '22 m²', perks: 'Organic Breakfast, Fast Wi-Fi' },
+          { name: 'Family Triple Studio', usd: 88, size: '32 m²', perks: 'Garden Patio, Airport Pickup' }
+        ]
+      },
+      {
+        id: 'h-komil-bukhara',
+        name: 'Komil Bukhara Boutique Hotel',
+        uzName: 'Komil Buxoro Butik Mehmonxonasi',
+        city: 'Bukhara',
+        district: 'Baraqi Street, Old Shahristan',
+        landmarkDist: '4 min walk to Lyabi-Hauz Ensemble',
+        type: 'Boutique Madrasah',
+        tier: 'mid',
+        baseUsd: 112,
+        rating: 4.9,
+        reviews: 476,
+        coords: [39.7712, 64.4235],
+        photos: [PHOTOS.bukharaArch, PHOTOS.boutiqueSuite, PHOTOS.courtyard1],
+        badge: '19th-Century Merchant House',
+        amenities: ['Breakfast Included', 'Courtyard', 'Airport Transfer', 'Halal', 'Wi-Fi'],
+        description: 'Housed inside a restored 19th-century Bukharan merchant residence, featuring an extraordinary gilded dining hall (kundal painting), carved ganch stucco niches, and serene courtyard rooms.',
+        rooms: [
+          { name: 'Merchant Courtyard Double', usd: 112, size: '24 m²', perks: 'Gilded Hall Breakfast, Wi-Fi' },
+          { name: 'Royal Ganch Carved Suite', usd: 158, size: '36 m²', perks: 'Historic Niche Ceiling, Tea Set' }
+        ]
+      },
+      {
+        id: 'h-minzifa-bukhara',
+        name: 'Boutique Hotel Minzifa',
+        uzName: 'Minzifa Butik Mehmonxonasi',
+        city: 'Bukhara',
+        district: 'Eshoni Pir Street, Old City',
+        landmarkDist: '5 min walk to Chor Minor & Lyabi-Hauz',
+        type: 'Traditional Guesthouse',
+        tier: 'mid',
+        baseUsd: 98,
+        rating: 4.8,
+        reviews: 412,
+        coords: [39.7731, 64.4258],
+        photos: [PHOTOS.courtyard2, PHOTOS.bukharaArch, PHOTOS.luxuryRoom1],
+        badge: 'Iconic Sunset Terrace',
+        amenities: ['Breakfast Included', 'Courtyard', 'Halal', 'Wi-Fi'],
+        description: 'Tucked in the atmospheric mud-brick lanes of Old Bukhara, Minzifa combines antique wooden pillars, colorful suzani tapestries, and a famous rooftop terrace overlooking old city domes.',
+        rooms: [
+          { name: 'Heritage Brick Double', usd: 98, size: '22 m²', perks: 'Terrace Access, Fresh Non Breakfast' },
+          { name: 'Terrace Panorama Suite', usd: 138, size: '33 m²', perks: 'Private Balcony, Mini-bar' }
+        ]
+      },
+      {
+        id: 'h-mercure-bukhara',
+        name: 'Mercure Bukhara Old Town',
+        uzName: 'Mercure Buxoro Eski Shahar',
+        city: 'Bukhara',
+        district: 'Mehtar Anbar Street',
+        landmarkDist: '3 min walk to Toqi Sarrofon Trading Dome',
+        type: 'Luxury Modern',
+        tier: 'luxury',
+        baseUsd: 168,
+        rating: 4.8,
+        reviews: 344,
+        coords: [39.7720, 64.4178],
+        photos: [PHOTOS.luxuryRoom1, PHOTOS.hotelPool, PHOTOS.bukharaArch],
+        badge: 'Spa & Indoor Pool',
+        amenities: ['Breakfast Included', 'Pool', 'Airport Transfer', 'Halal', 'Wi-Fi'],
+        description: 'Steps from Bukhara’s ancient trading domes, offering modern international luxury infused with Silk Road motifs, a full Turkish hammam spa, and indoor pool.',
+        rooms: [
+          { name: 'Privilege Silk Room', usd: 168, size: '30 m²', perks: 'Hammam Spa Access, Breakfast' },
+          { name: 'Bukhara Heritage Suite', usd: 245, size: '54 m²', perks: 'Living Room, Espresso Machine' }
+        ]
+      },
+      {
+        id: 'h-orient-star-khiva',
+        name: 'Orient Star Khiva Hotel',
+        uzName: 'Orient Star Xiva (Madrasa)',
+        city: 'Khiva',
+        district: 'Inside Itchan Kala Walled City',
+        landmarkDist: '0m — Inside Muhammad Aminkhan Madrasah',
+        type: 'Boutique Madrasah',
+        tier: 'mid',
+        baseUsd: 105,
+        rating: 4.7,
+        reviews: 590,
+        coords: [41.3783, 60.3586],
+        photos: [PHOTOS.khivaMinaret, PHOTOS.courtyard1, PHOTOS.boutiqueSuite],
+        badge: 'Sleep Inside a 1855 Madrasah',
+        amenities: ['Breakfast Included', 'Courtyard', 'Halal', 'Wi-Fi'],
+        description: 'A once-in-a-lifetime chance to sleep inside the actual arched student cells (hujras) of Central Asia’s largest 19th-century madrasah right beside the iconic turquoise Kalta Minor minaret.',
+        rooms: [
+          { name: 'Historic Hujra Vaulted Twin', usd: 105, size: '21 m²', perks: 'Brick Vault Ceiling, Courtyard Breakfast' },
+          { name: 'Khan’s Corner Suite', usd: 145, size: '34 m²', perks: 'Kalta Minor Minaret View' }
+        ]
+      },
+      {
+        id: 'h-asia-khiva',
+        name: 'Hotel Asia Khiva',
+        uzName: 'Asia Xiva Mehmonxonasi',
+        city: 'Khiva',
+        district: 'Polvon Darvoza Gate, Itchan Kala',
+        landmarkDist: '50m from East Gate of Itchan Kala',
+        type: 'Luxury Modern',
+        tier: 'mid',
+        baseUsd: 115,
+        rating: 4.6,
+        reviews: 318,
+        coords: [41.3776, 60.3635],
+        photos: [PHOTOS.hotelPool, PHOTOS.khivaMinaret, PHOTOS.luxuryRoom2],
+        badge: 'Outdoor Pool & Sauna',
+        amenities: ['Breakfast Included', 'Pool', 'Airport Transfer', 'Halal', 'Wi-Fi'],
+        description: 'Situated right beside the eastern mud-brick fortress gate of Khiva, featuring Khorezmian carved wood doors, an outdoor swimming pool, and easy vehicle access.',
+        rooms: [
+          { name: 'Standard Fortress Double', usd: 115, size: '26 m²', perks: 'Pool Access, Buffet Breakfast' },
+          { name: 'Khorezm Deluxe Suite', usd: 165, size: '45 m²', perks: 'Sitting Lounge, Airport Transfer' }
+        ]
+      },
+      {
+        id: 'h-lali-opa-khiva',
+        name: 'Lali Opa Guesthouse Khiva',
+        uzName: 'Lali Opa Mehmon Uyi',
+        city: 'Khiva',
+        district: 'Inner Walled City, near Juma Mosque',
+        landmarkDist: '2 min walk to Juma Mosque & Tash Khauli Palace',
+        type: 'Traditional Guesthouse',
+        tier: 'budget',
+        baseUsd: 48,
+        rating: 4.9,
+        reviews: 274,
+        coords: [41.3788, 60.3605],
+        photos: [PHOTOS.courtyard2, PHOTOS.khivaMinaret, PHOTOS.tandoorBread],
+        badge: 'Family Hospitality Gem',
+        amenities: ['Breakfast Included', 'Courtyard', 'Halal', 'Wi-Fi'],
+        description: 'Run by a warm Khorezmian family inside the quiet alleys of Itchan Kala, famed for homemade pumpkin samsa, fresh apricot jam at breakfast, and rooftop minaret views.',
+        rooms: [
+          { name: 'Traditional Family Double', usd: 48, size: '20 m²', perks: 'Homemade Khorezm Breakfast' },
+          { name: 'Terrace Triple Room', usd: 65, size: '27 m²', perks: 'Direct Terrace Access' }
+        ]
+      },
+      {
+        id: 'h-atlas-margilan',
+        name: 'Atlas Boutique Hotel Margilan',
+        uzName: 'Atlas Butik Mehmonxonasi (Marg‘ilon)',
+        city: 'Fergana Valley',
+        district: 'Mustaqillik Street, Margilan',
+        landmarkDist: '5 min drive to Yodgorlik Silk Factory',
+        type: 'Traditional Guesthouse',
+        tier: 'budget',
+        baseUsd: 68,
+        rating: 4.8,
+        reviews: 162,
+        coords: [40.4725, 71.7248],
+        photos: [PHOTOS.silkTextiles, PHOTOS.boutiqueSuite, PHOTOS.courtyard1],
+        badge: 'Silk Capital Stay',
+        amenities: ['Breakfast Included', 'Courtyard', 'Halal', 'Wi-Fi'],
+        description: 'Decorated with vibrant hand-loomed Khan-Atlas silk ikat fabrics, this intimate Fergana Valley hotel serves as the ideal base for exploring Margilan’s silk weavers and Rishtan’s ceramic studios.',
+        rooms: [
+          { name: 'Khan-Atlas Silk Double', usd: 68, size: '24 m²', perks: 'Fergana Fruit & Non Breakfast' },
+          { name: 'Master Weaver Suite', usd: 92, size: '35 m²', perks: 'Courtyard Veranda' }
+        ]
+      },
+      {
+        id: 'h-ayaz-kala-yurt',
+        name: 'Ayaz Kala Desert Yurt Camp',
+        uzName: "Ayaz Qal'a O'tov Lageri",
+        city: 'Khiva',
+        district: 'Kyzylkum Desert (1.5h from Khiva)',
+        landmarkDist: 'At the foot of 4th-century BCE Ayaz Kala Fortress',
+        type: 'Eco / Yurt',
+        tier: 'budget',
+        baseUsd: 72,
+        rating: 4.8,
+        reviews: 215,
+        coords: [42.0112, 61.0285],
+        photos: [
+          'https://images.unsplash.com/photo-1523987388188-1478e106da36?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=80'
+        ],
+        badge: 'Desert Fortress Stargazing',
+        amenities: ['Breakfast Included', 'Halal'],
+        description: 'Sleep in authentic hand-felted Karakalpak yurts beneath a canopy of Milky Way stars right below the dramatic mud-brick ruins of ancient Ayaz Kala fortress.',
+        rooms: [
+          { name: 'Authentic Felt Yurt (Shared Bath)', usd: 72, size: '25 m²', perks: 'Dinner & Breakfast Included, Campfire' },
+          { name: 'Private En-Suite Luxury Yurt', usd: 110, size: '30 m²', perks: 'Private Shower, Fortress Sunrise View' }
+        ]
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 3. REALISTIC UZBEKISTAN RESTAURANTS & CHOYXONAS DATASET (14 VENUES
+    //    WITH DEDICATED OUTSIDE & INSIDE IRL PHOTOGRAPHY + CAPTIONS)
+    // -----------------------------------------------------------------------
+    const RESTAURANTS = [
+      {
+        id: 'r-besh-qozon',
+        name: 'Besh Qozon (Central Asian Plov Center)',
+        uzName: 'Besh Qozon Osh Markazi',
+        city: 'Tashkent',
+        district: 'Next to Tashkent TV Tower, Yunusabad',
+        landmarkDist: '150m from Tashkent TV Tower',
+        style: 'Street Food / Plov Center',
+        priceTier: '$',
+        avgBillUsd: 7,
+        rating: 4.9,
+        reviews: 1840,
+        hours: '10:30 AM – 04:00 PM (Arrive by 12:30 PM!)',
+        coords: [41.3446, 69.2862],
+        photos: [
+          'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80'
+        ],
+        outsidePhoto: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=900&q=80',
+        insidePhoto: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+        outsideCaption: 'Wide plaza entrance near Tashkent TV Tower with open-air courtyard seating and brisk lunchtime arrivals.',
+        insideCaption: 'Bustling main dining hall where giant wood-fired kazans of plov are plated fresh beside communal family tables.',
+        badge: 'Legendary 5-Cauldron Plov',
+        tags: ['Osh / Plov', 'Halal Certified'],
+        description: 'Tashkent’s most famous culinary spectacle: watch master oshpaz chefs stir five gigantic wood-fired cast-iron kazans producing thousands of plates of fragrant Tashkent Wedding Plov (To‘y Oshi) every lunchtime.',
+        tip: 'Walk straight to the giant cauldrons first to watch the chefs dish out rice, kazy (horse sausage), and quail eggs before taking your table.',
+        menu: [
+          { item: 'To‘y Oshi (Tashkent Wedding Plov)', uz: 'To‘y Oshi', usd: 4.2, desc: 'Steamed rice, tender beef, yellow carrots, chickpeas, raisins & quail egg' },
+          { item: 'Achichuk Tomato & Onion Salad', uz: 'Achichuk', usd: 1.5, desc: 'Paper-thin heirloom tomatoes, sweet red onion & chili—essential with plov' },
+          { item: 'Kazy & Lamb Shashlik Skewer', uz: 'Qazi va Shashlik', usd: 3.0, desc: 'Charcoal-grilled spiced lamb skewer & traditional delicacy' },
+          { item: 'Pot of Green Kok Choy', uz: 'Ko‘k Choy', usd: 0.8, desc: 'Fragrant Uzbek green tea served with traditional piyola bowls' }
+        ]
+      },
+      {
+        id: 'r-afsona-tashkent',
+        name: 'Afsona Restaurant',
+        uzName: 'Afsona Milliy Taomlar Restorani',
+        city: 'Tashkent',
+        district: 'Taras Shevchenko Street',
+        landmarkDist: '8 min walk from Ming O‘rik Metro',
+        style: 'Fine Dining',
+        priceTier: '$$$',
+        avgBillUsd: 26,
+        rating: 4.8,
+        reviews: 720,
+        hours: '12:00 PM – 11:00 PM',
+        coords: [41.2985, 69.2775],
+        photos: [
+          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=80'
+        ],
+        outsidePhoto: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80',
+        insidePhoto: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80',
+        outsideCaption: 'Tree-lined Taras Shevchenko streetfront with warm architectural lanterns and an inviting entrance.',
+        insideCaption: 'Moody brick-and-ceramic dining room blending modern Uzbek styling with intimate booths and warm table lighting.',
+        badge: 'Modern Uzbek Gastronomy',
+        tags: ['Osh / Plov', 'Lagman & Manti', 'Vegetarian-Friendly', 'Halal Certified'],
+        description: 'A stylish, contemporary reimagining of Silk Road classics set in a dramatic brick-and-ceramic dining room. Celebrated for refined presentation, attentive service, and inventive vegetarian Uzbek dishes.',
+        tip: 'Reserve a booth upstairs in the evening and try their signature pumpkin manti with spiced yogurt.',
+        menu: [
+          { item: 'Bukhara Layered Plov (Baxsh)', uz: 'Buxoro Palovi', usd: 11.5, desc: 'Herb-infused green plov with tender lamb and cilantro' },
+          { item: 'Hand-Pulled Qovurma Lagman', uz: 'Qovurma Lag‘mon', usd: 9.0, desc: 'Wok-seared hand-pulled noodles with peppers, beef & star anise' },
+          { item: 'Steamed Pumpkin & Walnut Manti', uz: 'Qovoqli Manti', usd: 7.5, desc: 'Delicate steamed dumplings served with suzma sour cream' },
+          { item: 'Saffron & Pomegranate Sorbet', uz: 'Anorli Muzqaymoq', usd: 5.5, desc: 'Refreshing local Kuva pomegranate dessert' }
+        ]
+      },
+      {
+        id: 'r-chorsu-shashlik',
+        name: 'Chorsu Bazaar Food Row (Ovqat Bozori)',
+        uzName: 'Chorsu Ovqat Bozori',
+        city: 'Tashkent',
+        district: 'Old City, Chorsu Blue Dome',
+        landmarkDist: 'Right beside Chorsu Metro Station',
+        style: 'Street Food / Plov Center',
+        priceTier: '$',
+        avgBillUsd: 5,
+        rating: 4.8,
+        reviews: 950,
+        hours: '08:00 AM – 07:00 PM',
+        coords: [41.3264, 69.2348],
+        photos: [
+          'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=900&q=80'
+        ],
+        outsidePhoto: 'https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=80',
+        insidePhoto: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80',
+        outsideCaption: 'Open-air bazaar lanes beside Tashkent’s turquoise dome filled with charcoal grills and fresh produce stalls.',
+        insideCaption: 'Lively open-kitchen grill stalls and long wooden benches right where skewers, samsa, and naryn are served piping hot.',
+        badge: 'Authentic Bazaar Street Feast',
+        tags: ['Shashlik & Tandoor', 'Lagman & Manti', 'Halal Certified'],
+        description: 'Follow the aromatic clouds of juniper-wood smoke right outside Chorsu’s turquoise dome to discover bustling open-air grills sizzling with Naryn, Hasip, Khonim, and freshly pulled tandoor samsa.',
+        tip: 'Bring small UZS cash bills (10,000 and 20,000 notes) and try freshly baked Patir Non straight from the clay oven.',
+        menu: [
+          { item: 'Tandoor Lamb Samsa (2 pcs)', uz: 'Tandir Somsa', usd: 2.2, desc: 'Flaky puff pastry baked on clay tandoor walls with cumin & lamb' },
+          { item: 'Naryn Hand-Cut Noodle & Meat Bowl', uz: 'Norin', usd: 3.2, desc: 'Tashkent specialty of paper-thin boiled dough ribbons & savory broth' },
+          { item: 'Charcoal Ground Beef Shashlik', uz: 'Qiyma Shashlik', usd: 1.8, desc: 'Juicy minced beef skewer topped with vinegar-marinated onions' },
+          { item: 'Steamed Khonim Roll', uz: 'Xonim', usd: 2.0, desc: 'Thin rolled dough steamed with potato, onion & tomato sauce' }
+        ]
+      },
+      {
+        id: 'r-samarkand-rest',
+        name: 'Samarkand Restaurant',
+        uzName: 'Samarqand Restorani',
+        city: 'Samarkand',
+        district: 'Makhmud Kashgari Street',
+        landmarkDist: '10 min taxi from Registan Square',
+        style: 'Traditional Choyxona',
+        priceTier: '$$',
+        avgBillUsd: 16,
+        rating: 4.7,
+        reviews: 890,
+        hours: '11:00 AM – 11:30 PM',
+        coords: [39.6512, 66.9488],
+        photos: [
+          'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80'
+        ],
+        outsidePhoto: 'https://images.unsplash.com/photo-1537047902294-62a40c20a6fe?auto=format&fit=crop&w=900&q=80',
+        insidePhoto: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+        outsideCaption: 'Spacious Samarkand avenue frontage welcoming families and evening banquet guests.',
+        insideCaption: 'High-ceilinged festive dining hall set for shared shashlik platters, tea pots, and live music.',
+        badge: 'Grand Banquet & Live Music',
+        tags: ['Osh / Plov', 'Shashlik & Tandoor', 'Halal Certified'],
+        description: 'A grand, high-ceilinged Samarkand institution beloved by local families and travelers alike for lavish shashlik platters, freshly baked Samarkand bread, and lively evening Uzbek folk music.',
+        tip: 'Order the mixed shashlik platter on a sizzling brazier for the table to share.',
+        menu: [
+          { item: 'Samarkand Zig‘ir Osh (Flaxseed Plov)', uz: 'Samarqand Zig‘ir Oshi', usd: 6.5, desc: 'Layered Samarkand plov cooked in nutty dark flaxseed oil' },
+          { item: 'Royal Assorted Shashlik Brazier', uz: 'Assorti Shashlik', usd: 14.0, desc: 'Lamb ribs, chicken, liver & qiyma skewers served over hot coals' },
+          { item: 'Warm Samarkand Gala-Osiyo Non', uz: 'Samarqand Noni', usd: 1.5, desc: 'Famous dense, glossy stamped Samarkand flatbread' },
+          { item: 'Chalap Cold Herb Yogurt Drink', uz: 'Chalap', usd: 1.8, desc: 'Refreshing chilled ayran with fresh dill, basil & cucumber' }
+        ]
+      },
+      {
+        id: 'r-emirhan-rooftop',
+        name: 'Emirhan Rooftop Terrace',
+        uzName: 'Emirxon Tom Ustidagi Restoran',
+        city: 'Samarkand',
+        district: 'Registan Street',
+        landmarkDist: '250m from Registan Square & Gur-e-Amir',
+        style: 'Rooftop / Terrace',
+        priceTier: '$$$',
+        avgBillUsd: 24,
+        rating: 4.9,
+        reviews: 615,
+        hours: '12:00 PM – 11:30 PM',
+        coords: [39.6519, 66.9721],
+        photos: [
+          'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80'
+        ],
+        outsidePhoto: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=80',
+        insidePhoto: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80',
+        outsideCaption: 'Open-air rooftop terrace overlooking Samarkand’s historic skyline and golden-hour domes.',
+        insideCaption: 'Refined interior dining space with crisp table settings, warm lighting, and panoramic window views.',
+        badge: 'Panoramic Registan Views',
+        tags: ['Shashlik & Tandoor', 'Vegetarian-Friendly', 'Halal Certified'],
+        description: 'Perched above historic Samarkand with sweeping sunset views of the illuminated Registan minarets and Gur-e-Amir’s fluted dome, serving refined Uzbek and Mediterranean-inspired dishes.',
+        tip: 'Book a terrace edge table for 7:30 PM to watch the Registan evening light show while dining.',
+        menu: [
+          { item: 'Slow-Braised Lamb Shank (Tandir Go‘sht)', uz: 'Tandir Go‘sht', usd: 14.5, desc: '6-hour juniper-smoked lamb falling off the bone with roasted garlic' },
+          { item: 'Eggplant & Suzma Stuffed Rolls', uz: 'Baqlajon Ruleti', usd: 6.5, desc: 'Chargrilled local eggplant with walnuts, garlic & strained yogurt' },
+          { item: 'Samarkand Kebab Duo', uz: 'Samarqand Kabob', usd: 12.0, desc: 'Tenderloin beef and lamb loin medallions with pomegranate glaze' },
+          { item: 'Honey & Pistachio Baklava', uz: 'Pahlava', usd: 4.8, desc: 'Crisp layered pastry soaked in mountain wildflower honey' }
+        ]
+      },
+      {
+        id: 'r-platan-samarkand',
+        name: 'Platan Courtyard Restaurant',
+        uzName: 'Platan Bog‘ Restorani',
+        city: 'Samarkand',
+        district: 'Pushkin Street',
+        landmarkDist: '8 min walk to Gur-e-Amir',
+        style: 'Traditional Choyxona',
+        priceTier: '$$',
+        avgBillUsd: 18,
+        rating: 4.8,
+        reviews: 540,
+        hours: '11:30 AM – 11:00 PM',
+        coords: [39.6476, 66.9618],
+        photos: [
+          'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80'
+        ],
+        outsidePhoto: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80',
+        insidePhoto: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+        outsideCaption: 'Leafy garden entrance shaded by tall plane trees and fountain walkways in central Samarkand.',
+        insideCaption: 'Warm, relaxed dining room with classic wooden tables and hospitable service for manti, lagman, and soups.',
+        badge: 'Shaded Plane-Tree Garden',
+        tags: ['Lagman & Manti', 'Vegetarian-Friendly', 'Halal Certified'],
+        description: 'Set beneath sprawling plane trees beside a burbling fountain, Platan has been Samarkand’s favorite culinary haven for over two decades, famed for homemade soups, manti, and crisp salads.',
+        tip: 'Ask for an outdoor garden table by the fountain on warm spring and autumn afternoons.',
+        menu: [
+          { item: 'Kazan Kabob with Golden Potatoes', uz: 'Qozon Kabob', usd: 9.5, desc: 'Pan-seared lamb chops braised with whole baby potatoes & cumin' },
+          { item: 'Mastava Rice & Herb Soup', uz: 'Mastava', usd: 4.8, desc: 'Comforting aromatic broth with rice, diced lamb, veggies & katyk yogurt' },
+          { item: 'Steamed Beef & Onion Manti (4 pcs)', uz: 'Go‘shtli Manti', usd: 6.2, desc: 'Large hand-folded dumplings dusted with freshly cracked black pepper' },
+          { item: 'Fresh Tashkent Lemon Tea Pot', uz: 'Limonli Choy', usd: 2.5, desc: 'Black tea infused with fragrant thin-skinned Uzbek lemons & mint' }
+        ]
+      },
+      {
+        id: 'r-old-bukhara',
+        name: 'Old Bukhara Restaurant',
+        uzName: 'Eski Buxoro Restorani',
+        city: 'Bukhara',
+        district: 'Samarkand Street, Old City',
+        landmarkDist: '2 min walk from Lyabi-Hauz Pond',
+        style: 'Rooftop / Terrace',
+        priceTier: '$$',
+        avgBillUsd: 17,
+        rating: 4.8,
+        reviews: 688,
+        hours: '11:30 AM – 11:00 PM',
+        coords: [39.7738, 64.4219],
+        photos: [
+          'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80'
+        ],
+        outsidePhoto: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=900&q=80',
+        insidePhoto: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+        outsideCaption: 'Historic Bukharan brick facade near Lyabi-Hauz leading up to a breezy open-air rooftop terrace.',
+        insideCaption: 'Cozy interior dining rooms with traditional textiles and warm tones serving Sofi Osh and clay-pot stews.',
+        badge: 'Old City Terrace Favorite',
+        tags: ['Osh / Plov', 'Shashlik & Tandoor', 'Vegetarian-Friendly', 'Halal Certified'],
+        description: 'A multi-level Bukharan townhouse with a breezy rooftop terrace overlooking the ancient mud-brick skyline, serving authentic Bukharan plov, dolma, and clay-pot stews.',
+        tip: 'Try the Bukharan-style stuffed grape leaves (Dolma) and eggplant caviar starter.',
+        menu: [
+          { item: 'Bukhara Sofi Osh (Copper-Pot Plov)', uz: 'Sofi Osh', usd: 7.5, desc: 'Bukhara’s signature layered plov steamed in a copper cauldron with raisins' },
+          { item: 'Clay-Pot Lamb & Chickpea Ko‘za Sho‘rva', uz: 'Ko‘za Sho‘rva', usd: 6.8, desc: 'Slow-baked in an individual clay pitcher with vegetables and herbs' },
+          { item: 'Stuffed Grape Leaves (Dolma)', uz: 'Do‘lma', usd: 6.0, desc: 'Tender vine leaves filled with spiced rice, herbs & minced beef' },
+          { item: 'Bukhara Halva & Dried Apricots', uz: 'Buxoro Holvasi', usd: 3.5, desc: 'Creamy milk-and-pistachio halva paired with sun-dried Samarkand apricots' }
+        ]
+      },
+      {
+        id: 'r-chinar-bukhara',
+        name: 'Chinar Restaurant & Courtyard',
+        uzName: 'Chinor Restorani (Buxoro)',
+        city: 'Bukhara',
+        district: 'Bahauddin Naqshbandi Street',
+        landmarkDist: '100m from Lyabi-Hauz',
+        style: 'Traditional Choyxona',
+        priceTier: '$$',
+        avgBillUsd: 15,
+        rating: 4.7,
+        reviews: 495,
+        hours: '11:00 AM – 11:00 PM',
+        coords: [39.7726, 64.4225],
+        photos: [
+          'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80'
+        ],
+        outsidePhoto: 'https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=80',
+        insidePhoto: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+        outsideCaption: 'Shaded courtyard terrace right off Bahauddin Naqshbandi Street near the historic Lyabi-Hauz pond.',
+        insideCaption: 'Welcoming dining area set for charcoal lamb rib skewers, tuhum barak, and chilled pomegranate juice.',
+        badge: 'Lively Courtyard & Grills',
+        tags: ['Shashlik & Tandoor', 'Lagman & Manti', 'Halal Certified'],
+        description: 'Steps from the Lyabi-Hauz pool, Chinar offers a sprawling open-air terrace shaded by ancient mulberry and plane trees, renowned for charcoal-grilled lamb ribs and fresh salads.',
+        tip: 'Great spot for a casual lunch right between visiting Nodir Divan-Begi Madrasah and the trading domes.',
+        menu: [
+          { item: 'Charcoal Lamb Rib Shashlik (Napoleon)', uz: 'Napoleon Shashlik', usd: 4.5, desc: 'Layered tender beef & lamb fat skewered and seared over saxaul coals' },
+          { item: 'Tuhum Barak (Bukharan Egg Dumplings)', uz: 'Tuxum Barak', usd: 5.5, desc: 'Delicate boiled ravioli filled with seasoned beaten egg & butter' },
+          { item: 'Bahor Spring Radish & Herb Salad', uz: 'Bahor Salati', usd: 3.2, desc: 'Crisp cucumbers, radishes, boiled egg, dill & sour cream' },
+          { item: 'Fresh Pomegranate Juice', uz: 'Anor Sharbati', usd: 3.0, desc: '100% cold-pressed sweet-tart Uzbek pomegranates' }
+        ]
+      },
+      {
+        id: 'r-minzifa-terrace',
+        name: 'Minzifa Rooftop Dining',
+        uzName: 'Minzifa Tom Restorani',
+        city: 'Bukhara',
+        district: 'Eshoni Pir Street',
+        landmarkDist: '4 min walk from Lyabi-Hauz',
+        style: 'Rooftop / Terrace',
+        priceTier: '$$',
+        avgBillUsd: 19,
+        rating: 4.9,
+        reviews: 360,
+        hours: '12:00 PM – 10:30 PM',
+        coords: [39.7732, 64.4259],
+        photos: [
+          'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80'
+        ],
+        outsidePhoto: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=80',
+        insidePhoto: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80',
+        outsideCaption: 'Intimate rooftop terrace above Bukhara’s quiet mud-brick lanes with views toward historic domes.',
+        insideCaption: 'Warm, candlelit indoor dining room with artisanal tableware and homemade Bukharan specialties.',
+        badge: 'Intimate Sunset Dinner',
+        tags: ['Vegetarian-Friendly', 'Lagman & Manti', 'Halal Certified'],
+        description: 'An intimate lantern-lit rooftop sanctuary high above Old Bukhara’s winding alleys, offering home-style Bukharan recipes cooked to order with organic bazaar produce.',
+        tip: 'Reservation recommended at sunset as there are only 10 tables on the upper terrace.',
+        menu: [
+          { item: 'Bukharan Vegetarian Vegetable Stew (Dimlama)', uz: 'Sabzavotli Dimlama', usd: 6.5, desc: 'Slow-steamed cabbage, pumpkin, potatoes, tomatoes & fresh dill' },
+          { item: 'Chargrilled Beef Tenderloin Medallions', uz: 'Mol Go‘shti Medalyon', usd: 11.5, desc: 'Served with roasted peppers and pomegranate reduction' },
+          { item: 'Crispy Cheese & Herb Samsa', uz: 'Ko‘katli Somsa', usd: 3.8, desc: 'Flaky pastry filled with wild mountain greens and young brined cheese' },
+          { item: 'Cardamom & Rosewater Tea', uz: 'Atirgul va Kardamon Choy', usd: 2.8, desc: 'Aromatic herbal infusion served with almond brittle' }
+        ]
+      },
+      {
+        id: 'r-terrassa-khiva',
+        name: 'Terrassa Cafe & Restaurant',
+        uzName: 'Terrassa Kafe (Xiva)',
+        city: 'Khiva',
+        district: 'Inside Itchan Kala, opposite Kuhna Ark',
+        landmarkDist: '50m from Kuhna Ark & Kalta Minor',
+        style: 'Rooftop / Terrace',
+        priceTier: '$$',
+        avgBillUsd: 16,
+        rating: 4.9,
+        reviews: 810,
+        hours: '10:00 AM – 11:00 PM',
+        coords: [41.3789, 60.3578],
+        photos: [
+          'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80'
+        ],
+        outsidePhoto: 'https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=900&q=80',
+        insidePhoto: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+        outsideCaption: 'Elevated Itchan Kala terrace facing Kuhna Ark’s clay walls and the turquoise Kalta Minor minaret.',
+        insideCaption: 'Comfortable indoor dining room sheltered from desert sun, serving Khiva’s signature green Shivit Oshi noodles.',
+        badge: '#1 View in Khiva',
+        tags: ['Lagman & Manti', 'Vegetarian-Friendly', 'Halal Certified'],
+        description: 'Boasting the single best panoramic view inside Khiva’s walled city, Terrassa looks directly across the mud-brick battlements of Kuhna Ark and the turquoise Kalta Minor minaret.',
+        tip: 'Order Khiva’s signature bright green dill noodles (Shivit Oshi) while watching the sunset turn the clay walls gold.',
+        menu: [
+          { item: 'Shivit Oshi (Khiva Green Dill Noodles)', uz: 'Shivit Oshi', usd: 6.2, desc: 'Khorezm’s famous emerald-green dill-infused noodles topped with beef & yogurt' },
+          { item: 'Tuhum Barak (Khorezm Egg Ravioli)', uz: 'Xorazm Tuxum Barak', usd: 5.8, desc: 'Traditional Khiva specialty boiled dumplings served with tangy katyk' },
+          { item: 'Gumma Fried Meat Pastries (3 pcs)', uz: 'Gumma', usd: 3.5, desc: 'Golden crescent street-food pastries with spiced onion & beef' },
+          { item: 'Khorezm Melon & Mint Cooler', uz: 'Xorazm Qovun Sharbati', usd: 3.2, desc: 'Made with sweet honey-fleshed Khorezm melon' }
+        ]
+      },
+      {
+        id: 'r-khorezm-art',
+        name: 'Khorezm Art Restaurant',
+        uzName: 'Xorazm Art Restorani',
+        city: 'Khiva',
+        district: 'Inside Itchan Kala, near Allakuli Khan Madrasah',
+        landmarkDist: '1 min walk from East Gate',
+        style: 'Traditional Choyxona',
+        priceTier: '$$',
+        avgBillUsd: 15,
+        rating: 4.7,
+        reviews: 430,
+        hours: '11:00 AM – 10:30 PM',
+        coords: [41.3780, 60.3622],
+        photos: [
+          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80'
+        ],
+        outsidePhoto: 'https://images.unsplash.com/photo-1537047902294-62a40c20a6fe?auto=format&fit=crop&w=900&q=80',
+        insidePhoto: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+        outsideCaption: 'Traditional walled-city courtyard entrance near Itchan Kala’s East Gate.',
+        insideCaption: 'Atmospheric dining hall with carved wooden accents and traditional Khorezmian hospitality.',
+        badge: 'Folk Dance & Carved Pillars',
+        tags: ['Osh / Plov', 'Shashlik & Tandoor', 'Halal Certified'],
+        description: 'Set inside a historic madrasah courtyard adorned with intricately carved Khorezmian elm columns, featuring nightly live Lazgi folk dance performances alongside regional Khivan specialties.',
+        tip: 'Try Khorezmian Chalov Plov—cooked simply with yellow carrots and tender meat without heavy spices.',
+        menu: [
+          { item: 'Khorezm Chalov Plov', uz: 'Xorazm Palovi', usd: 6.5, desc: 'Delicate, light Khivan plov slow-cooked with sweet yellow carrots' },
+          { item: 'Ijjon (Khorezm Spiced Beef Tartare)', uz: 'Ijjon', usd: 5.5, desc: 'Finely minced marinated beef with onion, black pepper & fresh herbs' },
+          { item: 'Tandoor Pumpkin & Herb Samsa', uz: 'Qovoq Somsa', usd: 3.0, desc: 'Sweet-savory Khorezmian pumpkin pastry baked in clay oven' },
+          { item: 'Pot of Black Tea with Navat Crystal Sugar', uz: 'Novvotli Qora Choy', usd: 2.0, desc: 'Amber crystallized grape sugar served alongside hot black tea' }
+        ]
+      },
+      {
+        id: 'r-mirza-boshi-khiva',
+        name: 'Mirza Boshi Courtyard',
+        uzName: 'Mirza Boshi Choyxonasi',
+        city: 'Khiva',
+        district: 'Central Itchan Kala Alley',
+        landmarkDist: '100m from Juma Mosque',
+        style: 'Traditional Choyxona',
+        priceTier: '$',
+        avgBillUsd: 10,
+        rating: 4.8,
+        reviews: 310,
+        hours: '10:30 AM – 10:00 PM',
+        coords: [41.3786, 60.3596],
+        photos: [
+          'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80'
+        ],
+        outsidePhoto: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80',
+        insidePhoto: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80',
+        outsideCaption: 'Quiet inner-courtyard walkway tucked away from Khiva’s main tourist lane.',
+        insideCaption: 'Intimate family choyxona seating area for hand-pulled lagman, vegetable manti, and fresh salads.',
+        badge: 'Hidden Family Courtyard',
+        tags: ['Lagman & Manti', 'Vegetarian-Friendly', 'Halal Certified'],
+        description: 'A peaceful, vine-covered family courtyard tucked away from the main tourist thoroughfare in Khiva, celebrated for handmade lagman noodles and fresh salads.',
+        tip: 'Ideal quiet lunch retreat after exploring Juma Mosque’s 213 wooden columns.',
+        menu: [
+          { item: 'Uyghur-Style Hand-Pulled Lagman', uz: 'Cho‘zma Lag‘mon', usd: 5.2, desc: 'Thick springy hand-stretched noodles in rich tomato-herb broth' },
+          { item: 'Vegetarian Pumpkin & Potato Manti', uz: 'Sabzavotli Manti', usd: 4.5, desc: 'Steamed dumplings served with garlic-dill yogurt dip' },
+          { item: 'Shakarob Tomato & Basil Salad', uz: 'Shakarob', usd: 2.2, desc: 'Sun-ripened Khorezm tomatoes with sweet basil & cold-pressed oil' },
+          { item: 'Fresh Ayran Yogurt Drink', uz: 'Ayron', usd: 1.5, desc: 'Chilled salted yogurt drink' }
+        ]
+      },
+      {
+        id: 'r-margilan-choyxona',
+        name: 'Sayilgoh Choyxona Margilan',
+        uzName: 'Sayilgoh Milliy Choyxonasi (Marg‘ilon)',
+        city: 'Fergana Valley',
+        district: 'Central Park Boulevard, Margilan',
+        landmarkDist: '4 min drive from Yodgorlik Silk Factory',
+        style: 'Traditional Choyxona',
+        priceTier: '$',
+        avgBillUsd: 9,
+        rating: 4.8,
+        reviews: 245,
+        hours: '09:00 AM – 10:00 PM',
+        coords: [40.4742, 71.7215],
+        photos: [
+          'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80'
+        ],
+        outsidePhoto: 'https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=900&q=80',
+        insidePhoto: 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=900&q=80',
+        outsideCaption: 'Lush Fergana Valley garden entrance near central Margilan with shaded benches and greenery.',
+        insideCaption: 'Traditional choyxona dining space serving Fergana Devzira red-rice plov, jiz-biz, and warm patir bread.',
+        badge: 'Authentic Devzira Red-Rice Plov',
+        tags: ['Osh / Plov', 'Shashlik & Tandoor', 'Halal Certified'],
+        description: 'The Fergana Valley is the true birthplace of Uzbek Plov, and this beloved wooden tapchan choyxona serves authentic Devzira red-rice plov cooked with sweet valley garlic and ruby barberries.',
+        tip: 'Sit cross-legged on a raised wooden tapchan daybed over the stream for the full Fergana Valley choyxona experience.',
+        menu: [
+          { item: 'Fergana Devzira Red-Rice Plov', uz: 'Farg‘ona Devzira Oshi', usd: 4.8, desc: 'Prized pinkish-brown Devzira rice from Uzgen cooked with whole garlic heads' },
+          { item: 'Jiz-Biz Pan-Seared Lamb', uz: 'Jiz-Biz', usd: 6.5, desc: 'Crispy pan-roasted lamb cubes with caramelized onions & cumin' },
+          { item: 'Fergana Patir Flaky Flatbread', uz: 'Farg‘ona Patiri', usd: 1.5, desc: 'Rich, buttery layered tandoor bread stamped with intricate patterns' },
+          { item: 'Quince & Mountain Herb Tea', uz: 'Behili Choy', usd: 1.8, desc: 'Steeped with fragrant local Fergana quince slices' }
+        ]
+      },
+      {
+        id: 'r-silk-road-spices-tea',
+        name: 'Silk Road Spices Tea House',
+        uzName: 'Ipak Yo‘li Ziravorlar Choyxonasi',
+        city: 'Bukhara',
+        district: 'Behind Toqi Telpak Furushon Dome',
+        landmarkDist: '1 min walk from Kalyan Minaret',
+        style: 'Cafe & Bakery',
+        priceTier: '$',
+        avgBillUsd: 8,
+        rating: 4.9,
+        reviews: 575,
+        hours: '09:30 AM – 09:30 PM',
+        coords: [39.7751, 64.4162],
+        photos: [
+          'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80',
+          'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80'
+        ],
+        outsidePhoto: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=900&q=80',
+        insidePhoto: 'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=900&q=80',
+        outsideCaption: 'Old Bukhara street entrance steps from Toqi Telpak Furushon and the Kalyan Minaret.',
+        insideCaption: 'Aromatic tea house interior with warm lighting, spice-infused teapots, and halva & baklava platters.',
+        badge: 'Artisan Spice Teas & Sweets',
+        tags: ['Vegetarian-Friendly', 'Halal Certified'],
+        description: 'Run by a family of Bukharan spice merchants, this aromatic tea sanctuary serves saffron, cardamom, ginger, and mountain-oregano teas paired with homemade halva and walnut sweets.',
+        tip: 'Try the signature Silk Road Saffron & Ginger Tea flight with Bukharan sesame halva.',
+        menu: [
+          { item: 'Bukhara Saffron, Cardamom & Cinnamon Tea', uz: 'Za’faronli Choy', usd: 3.5, desc: 'Brewed in a traditional porcelain teapot with whole spices' },
+          { item: 'Artisan Halva & Baklava Tasting Plate', uz: 'Shirinliklar Assorti', usd: 4.2, desc: 'Pistachio halva, walnut baklava, dried figs & roasted almonds' },
+          { item: 'Bukharan Dark Rye & Coriander Coffee', uz: 'Ziravorli Qahva', usd: 3.0, desc: 'Cardamom-spiced Turkish-style coffee brewed on hot sand' },
+          { item: 'Spiced Pumpkin & Walnut Tart', uz: 'Qovoqli Pirog', usd: 3.5, desc: 'Warm homemade tart with local honey drizzle' }
+        ]
+      }
+    ];
+
+    const CITY_COORDS = {
+      all: { center: [40.8, 65.8], zoom: 6 },
+      Tashkent: { center: [41.315, 69.268], zoom: 12 },
+      Samarkand: { center: [39.656, 66.976], zoom: 13 },
+      Bukhara: { center: [39.773, 64.421], zoom: 15 },
+      Khiva: { center: [41.3785, 60.360], zoom: 16 },
+      'Fergana Valley': { center: [40.473, 71.723], zoom: 13 }
+    };
+
+    // -----------------------------------------------------------------------
+    // 4. APPLICATION STATE
+    // -----------------------------------------------------------------------
+    let state = {
+      activeTab: 'hotels',
+      currency: 'USD',
+      lang: 'en',
+      hotelCity: 'all',
+      hotelAmenities: [],
+      restCity: 'all',
+      restTags: [],
+      photoCity: 'all',
+      photoViewMode: 'all',
+      activeCardSides: {},
+      lightboxRestId: null,
+      lightboxSide: 'outside',
+      favorites: JSON.parse(localStorage.getItem('uz_hosp_favs') || '["h-bibikhanym","r-besh-qozon","r-terrassa-khiva"]'),
+      bookings: JSON.parse(localStorage.getItem('uz_hosp_bookings') || '[]'),
+      mapInstance: null,
+      mapMarkers: []
+    };
+
+    // -----------------------------------------------------------------------
+    // 5. UTILITY FORMATTERS & TOASTS
+    // -----------------------------------------------------------------------
+    let state = {
+      activeTab: 'hotels',
+      currency: 'USD',
+      lang: 'en',
+      hotelCity: 'all',
+      hotelAmenities: [],
+      restCity: 'all',
+      restTags: [],
+      favorites: JSON.parse(localStorage.getItem('uz_hosp_favs') || '["h-bibikhanym","r-besh-qozon","r-terrassa-khiva"]'),
+      bookings: JSON.parse(localStorage.getItem('uz_hosp_bookings') || '[]'),
+      mapInstance: null,
+      mapMarkers: []
+    };
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. GLOBAL HEADER CONTROLS (TABS, CURRENCY, 6-LANGUAGE, THEME)
+    // -----------------------------------------------------------------------
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+
+      document.querySelectorAll('.view-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `view-${tabId}`);
+      });
+
+      document.querySelectorAll('.nav-desktop').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-desktop flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold bg-uz-turquoise text-white shadow-sm transition-all'
+          : 'nav-desktop flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700/70 transition-all';
+      });
+
+      document.querySelectorAll('.nav-mobile').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-mobile relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-extrabold text-uz-turquoise dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 transition'
+          : 'nav-mobile relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-slate-500 dark:text-slate-400 transition';
+      });
+
+      if (tabId === 'photos') {
+        renderOutsideInsideGallery();
+      } else if (tabId === 'map') {
+        setTimeout(() => {
+          initMap();
+          if (state.mapInstance) state.mapInstance.invalidateSize();
+        }, 80);
+      } else if (tabId === 'bookings') {
+        renderSavedAndBookings();
+      }
+    }
+
+    function setCurrency(curr) {
+      state.currency = curr;
+      document.querySelectorAll('.curr-btn').forEach(btn => {
+        const active = btn.dataset.curr === curr;
+        btn.className = active
+          ? 'curr-btn px-2 sm:px-2.5 py-1 rounded-lg text-xs font-extrabold bg-uz-turquoise text-white shadow-sm transition'
+          : 'curr-btn px-2 sm:px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:text-uz-turquoise transition';
+      });
+      renderHotels();
+      renderRestaurants();
+      if (state.activeTab === 'photos') renderOutsideInsideGallery();
+      if (state.activeTab === 'bookings') renderSavedAndBookings();
+      if (state.activeTab === 'map') updateMapMarkers();
+    }
+
+    function applyTranslations() {
+      const dict = I18N[state.lang] || I18N.en;
+      document.documentElement.dir = dict.dir || 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+    }
+
+    function setLanguage(langCode) {
+      state.lang = I18N[langCode] ? langCode : 'en';
+      const sel = document.getElementById('lang-select');
+      if (sel) sel.value = state.lang;
+      applyTranslations();
+      renderOutsideInsideGallery();
+      if (state.lightboxRestId) updateLightboxContent();
+      showToast(`Language: ${state.lang.toUpperCase()}`);
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. FAVORITES TOGGLE
+    // -----------------------------------------------------------------------
+    function formatMoney(usdAmount) {
+      const cfg = RATES[state.currency];
+      const converted = Math.round(usdAmount * cfg.rate);
+      if (state.currency === 'UZS') {
+        return `${converted.toLocaleString()} UZS`;
+      }
+      return `${cfg.symbol}${converted.toLocaleString()}`;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-uz-turquoise text-white border-uz-gold'
+        : 'bg-uz-terracotta text-white border-amber-200';
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border ${colors} text-xs sm:text-sm font-bold transition-all duration-300 transform translate-y-0 opacity-100`;
+      toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : 'heart'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function savePersistedData() {
+      localStorage.setItem('uz_hosp_favs', JSON.stringify(state.favorites));
+      localStorage.setItem('uz_hosp_bookings', JSON.stringify(state.bookings));
+      updateBadges();
+    }
+
+    function updateBadges() {
+      const total = state.favorites.length + state.bookings.length;
+      document.getElementById('desktop-badge-count').textContent = total;
+      document.getElementById('mobile-badge-count').textContent = total;
+      const favCountEl = document.getElementById('saved-shortlist-count');
+      if (favCountEl) favCountEl.textContent = state.favorites.length;
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. HOTELS VIEW RENDERING & FILTERS
+    // -----------------------------------------------------------------------
+    function initCityPills() {
+      const cities = ['all', 'Tashkent', 'Samarkand', 'Bukhara', 'Khiva', 'Fergana Valley'];
+      const hContainer = document.getElementById('hotel-city-pills');
+      const rContainer = document.getElementById('rest-city-pills');
+      const pContainer = document.getElementById('photo-city-pills');
+
+      hContainer.innerHTML = cities.map(c => `
+        <button onclick="setHotelCity('${c}')" data-hcity="${c}" class="h-city-pill px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition">
+          ${c === 'all' ? 'All Uzbekistan (14)' : c}
+        </button>
+      `).join('');
+
+      rContainer.innerHTML = cities.map(c => `
+        <button onclick="setRestCity('${c}')" data-rcity="${c}" class="r-city-pill px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition">
+          ${c === 'all' ? 'All Uzbekistan (14)' : c}
+        </button>
+      `).join('');
+
+      if (pContainer) {
+        pContainer.innerHTML = cities.map(c => `
+          <button onclick="setPhotoCity('${c}')" data-pcity="${c}" class="p-city-pill px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition">
+            ${c === 'all' ? 'All Cities (14)' : c}
+          </button>
+        `).join('');
+      }
+
+      updatePillStyles();
+    }
+
+    function updatePillStyles() {
+      document.querySelectorAll('.h-city-pill').forEach(btn => {
+        const active = btn.dataset.hcity === state.hotelCity;
+        btn.className = active
+          ? 'h-city-pill px-4 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap bg-uz-turquoise text-white border-uz-turquoise shadow-sm transition'
+          : 'h-city-pill px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-uz-parchment dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-uz-turquoise transition';
+      });
+
+      document.querySelectorAll('.r-city-pill').forEach(btn => {
+        const active = btn.dataset.rcity === state.restCity;
+        btn.className = active
+          ? 'r-city-pill px-4 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap bg-uz-terracotta text-white border-uz-terracotta shadow-sm transition'
+          : 'r-city-pill px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-uz-parchment dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-uz-terracotta transition';
+      });
+
+      document.querySelectorAll('.p-city-pill').forEach(btn => {
+        const active = btn.dataset.pcity === state.photoCity;
+        btn.className = active
+          ? 'p-city-pill px-4 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap bg-uz-turquoise text-white border-uz-turquoise shadow-sm transition'
+          : 'p-city-pill px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-uz-parchment dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-uz-turquoise transition';
+      });
+
+      document.querySelectorAll('.photo-mode-btn').forEach(btn => {
+        const active = btn.dataset.pmode === state.photoViewMode;
+        btn.className = active
+          ? 'photo-mode-btn px-3 py-1.5 rounded-xl text-xs font-extrabold bg-uz-turquoise text-white shadow-sm transition'
+          : 'photo-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700 transition';
+      });
+
+      document.querySelectorAll('.hotel-amenity-chip').forEach(btn => {
+        const active = state.hotelAmenities.includes(btn.dataset.amenity);
+        btn.className = active
+          ? 'hotel-amenity-chip px-3 py-1 rounded-full text-xs font-bold bg-teal-600 text-white border-teal-600 shadow-sm transition'
+          : 'hotel-amenity-chip px-3 py-1 rounded-full text-xs font-semibold bg-uz-parchment dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-uz-turquoise transition';
+      });
+
+      document.querySelectorAll('.rest-tag-chip').forEach(btn => {
+        const active = state.restTags.includes(btn.dataset.restTag);
+        btn.className = active
+          ? 'rest-tag-chip px-3 py-1 rounded-full text-xs font-bold bg-uz-terracotta text-white border-uz-terracotta shadow-sm transition'
+          : 'rest-tag-chip px-3 py-1 rounded-full text-xs font-semibold bg-uz-parchment dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-uz-terracotta transition';
+      });
+    }
+
+    function setHotelCity(city) {
+      state.hotelCity = city;
+      updatePillStyles();
+      renderHotels();
+    }
+
+    function toggleHotelAmenity(amenity) {
+      const idx = state.hotelAmenities.indexOf(amenity);
+      if (idx > -1) state.hotelAmenities.splice(idx, 1);
+      else state.hotelAmenities.push(amenity);
+      updatePillStyles();
+      renderHotels();
+    }
+
+    function resetHotelFilters() {
+      state.hotelCity = 'all';
+      state.hotelAmenities = [];
+      document.getElementById('hotel-search').value = '';
+      document.getElementById('hotel-type-filter').value = 'all';
+      document.getElementById('hotel-price-filter').value = 'all';
+      document.getElementById('hotel-sort').value = 'rating';
+      updatePillStyles();
+      renderHotels();
+    }
+
+    function getFilteredHotels() {
+      const q = document.getElementById('hotel-search').value.trim().toLowerCase();
+      const type = document.getElementById('hotel-type-filter').value;
+      const tier = document.getElementById('hotel-price-filter').value;
+      const sort = document.getElementById('hotel-sort').value;
+
+      let list = HOTELS.filter(h => {
+        if (state.hotelCity !== 'all' && h.city !== state.hotelCity) return false;
+        if (type !== 'all' && h.type !== type) return false;
+        if (tier !== 'all' && h.tier !== tier) return false;
+        if (state.hotelAmenities.length > 0 && !state.hotelAmenities.every(a => h.amenities.includes(a))) return false;
+        if (q) {
+          const hay = `${h.name} ${h.uzName} ${h.city} ${h.district} ${h.landmarkDist} ${h.type}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sort === 'price-asc') list.sort((a, b) => a.baseUsd - b.baseUsd);
+      else if (sort === 'price-desc') list.sort((a, b) => b.baseUsd - a.baseUsd);
+      else list.sort((a, b) => b.rating - a.rating);
+
+      return list;
+    }
+
+    function renderHotels() {
+      const list = getFilteredHotels();
+      const grid = document.getElementById('hotels-grid');
+      document.getElementById('hotel-results-count').textContent = `${list.length}`;
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 rounded-3xl p-10 text-center border border-amber-900/10 space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 mx-auto flex items-center justify-center"><i data-lucide="search-x" class="w-6 h-6"></i></div>
+            <h3 class="font-serif text-xl font-bold">No matching stays found</h3>
+            <button onclick="resetHotelFilters()" class="px-4 py-2 rounded-xl bg-uz-turquoise text-white text-xs font-bold">${t('btnReset')}</button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = list.map(h => {
+        const isFav = state.favorites.includes(h.id);
+        return `
+          <article onclick="openHotelModal('${h.id}')" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-silk hover:shadow-xl hover:-translate-y-1 transition-all duration-200 border border-amber-900/10 dark:border-slate-800 flex flex-col justify-between">
+            <div>
+              <!-- Real IRL Photo Card Cover -->
+              <div class="relative h-52 overflow-hidden bg-slate-900">
+                <img
+                  src="${h.photos[0]}"
+                  onerror="this.onerror=null;this.src='${FALLBACK_HOTEL_IMG}'"
+                  alt="${h.name} — ${h.city}"
+                  loading="lazy"
+                  class="venue-photo w-full h-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-black/25"></div>
+
+                <div class="absolute top-3.5 inset-x-3.5 flex items-start justify-between gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold">${h.city} • ${h.type}</span>
+                  <button onclick="toggleFavorite('${h.id}', event)" aria-label="Save favorite" class="w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-md flex items-center justify-center transition">
+                    <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-white'}"></i>
+                  </button>
+                </div>
+
+                <div class="absolute bottom-3.5 inset-x-4 text-white">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="inline-block px-2 py-0.5 rounded-md bg-uz-gold text-uz-ink text-[10px] font-extrabold uppercase tracking-wider">${h.badge}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-black/50 backdrop-blur-sm text-[10px] font-bold text-amber-200">📷 ${h.photos.length}</span>
+                  </div>
+                  <h3 class="font-serif text-xl font-bold leading-snug group-hover:text-amber-200 transition">${h.name}</h3>
+                  <p class="text-[11px] text-teal-100/90 italic">${h.uzName}</p>
+                </div>
+              </div>
+
+              <!-- Card Details -->
+              <div class="p-5 space-y-3">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400">
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                    ${h.rating} <span class="text-slate-400 font-medium">(${h.reviews})</span>
+                  </span>
+                  <span class="text-[11px] font-semibold text-uz-turquoise dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 px-2 py-0.5 rounded-md">${h.rooms.length} Room Types</span>
+                </div>
+
+                <div class="flex items-start gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-uz-terracotta shrink-0 mt-0.5"></i>
+                  <span>${h.landmarkDist}</span>
+                </div>
+
+                <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">${h.description}</p>
+
+                <div class="flex flex-wrap gap-1.5 pt-1">
+                  ${h.amenities.slice(0, 4).map(a => `<span class="px-2 py-0.5 rounded-md bg-uz-sand/80 dark:bg-slate-800 text-[10px] font-semibold text-slate-700 dark:text-slate-300">${a}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer Rate & CTA -->
+            <div class="px-5 py-3.5 bg-uz-parchment/80 dark:bg-slate-800/60 border-t border-amber-900/10 dark:border-slate-800 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] uppercase font-bold text-slate-400 block">${t('fromNight')}</span>
+                <span class="font-extrabold text-base text-uz-turquoise dark:text-teal-300">${formatMoney(h.baseUsd)}</span>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-uz-turquoise text-white text-xs font-bold group-hover:bg-uz-deep transition">
+                <span>${t('btnViewBook')}</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5 rtl:rotate-180"></i>
+              </span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // -----------------------------------------------------------------------
+    // 9B. DEDICATED OUTSIDE & INSIDE RESTAURANT GALLERY + LIGHTBOX
+    // -----------------------------------------------------------------------
+    function setPhotoCity(city) {
+      state.photoCity = city;
+      updatePillStyles();
+      renderOutsideInsideGallery();
+    }
+
+    function setPhotoViewMode(mode) {
+      state.photoViewMode = mode;
+      updatePillStyles();
+      renderOutsideInsideGallery();
+    }
+
+    function toggleCardSide(restId, event) {
+      if (event) event.stopPropagation();
+      const current = state.activeCardSides[restId] || 'outside';
+      state.activeCardSides[restId] = current === 'outside' ? 'inside' : 'outside';
+      renderOutsideInsideGallery();
+    }
+
+    function renderOutsideInsideGallery() {
+      const grid = document.getElementById('outside-inside-grid');
+      if (!grid) return;
+
+      const dict = I18N[state.lang] || I18N.en;
+      const filtered = RESTAURANTS.filter(r => state.photoCity === 'all' || r.city === state.photoCity);
+
+      grid.innerHTML = filtered.map(r => {
+        const currentSide = state.activeCardSides[r.id] || 'outside';
+        let mediaBlock = '';
+
+        if (state.photoViewMode === 'compare') {
+          mediaBlock = `
+            <div class="grid grid-cols-2 gap-2 p-3 bg-uz-parchment/70 dark:bg-slate-800/70">
+              <div onclick="openPhotoLightbox('${r.id}', 'outside')" class="group/img relative h-44 sm:h-52 rounded-2xl overflow-hidden cursor-pointer border border-amber-900/10">
+                <img src="${r.outsidePhoto}" alt="${r.name} Outside" onerror="handleImgFallback(this)" class="w-full h-full object-cover group-hover/img:scale-105 transition duration-300" />
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-900/80 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider">${dict.badgeOutside}</span>
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-2.5 text-white">
+                  <p class="text-[11px] leading-snug line-clamp-2">${r.outsideCaption}</p>
+                </div>
+              </div>
+              <div onclick="openPhotoLightbox('${r.id}', 'inside')" class="group/img relative h-44 sm:h-52 rounded-2xl overflow-hidden cursor-pointer border border-amber-900/10">
+                <img src="${r.insidePhoto}" alt="${r.name} Inside" onerror="handleImgFallback(this)" class="w-full h-full object-cover group-hover/img:scale-105 transition duration-300" />
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-uz-terracotta/90 text-white text-[10px] font-extrabold uppercase tracking-wider">${dict.badgeInside}</span>
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-2.5 text-white">
+                  <p class="text-[11px] leading-snug line-clamp-2">${r.insideCaption}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          const sideToShow = state.photoViewMode === 'all' ? currentSide : state.photoViewMode;
+          const imgUrl = sideToShow === 'inside' ? r.insidePhoto : r.outsidePhoto;
+          const captionText = sideToShow === 'inside' ? r.insideCaption : r.outsideCaption;
+          const badgeLabel = sideToShow === 'inside' ? dict.badgeInside : dict.badgeOutside;
+          const badgeStyle = sideToShow === 'inside'
+            ? 'bg-uz-terracotta text-white'
+            : 'bg-slate-900/85 text-amber-300';
+
+          mediaBlock = `
+            <div class="relative h-56 sm:h-64 overflow-hidden bg-slate-900">
+              <img onclick="openPhotoLightbox('${r.id}', '${sideToShow}')" src="${imgUrl}" alt="${r.name} ${badgeLabel}" onerror="handleImgFallback(this)" class="w-full h-full object-cover cursor-zoom-in hover:scale-105 transition duration-300" />
+              <div class="absolute top-3 left-3 flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full ${badgeStyle} text-[10px] font-extrabold uppercase tracking-wider shadow">${badgeLabel}</span>
+                <span class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm text-white text-[11px] font-bold">${r.city}</span>
+              </div>
+              ${state.photoViewMode === 'all' ? `
+                <button onclick="toggleCardSide('${r.id}', event)" class="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-uz-ink text-[11px] font-extrabold shadow-md transition flex items-center gap-1">
+                  <i data-lucide="refresh-cw" class="w-3 h-3 text-uz-turquoise"></i>
+                  <span>${sideToShow === 'outside' ? dict.viewInside : dict.viewOutside}</span>
+                </button>
+              ` : ''}
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 text-white">
+                <p class="text-xs leading-relaxed">${captionText}</p>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-silk border border-amber-900/10 dark:border-slate-800 flex flex-col justify-between">
+            <div>
+              ${mediaBlock}
+              <div class="p-5 flex items-start justify-between gap-3">
+                <div>
+                  <span class="text-[11px] font-bold text-uz-turquoise dark:text-teal-300">${r.style} • ${r.district}</span>
+                  <h3 class="font-serif text-xl font-bold mt-0.5">${r.name}</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 italic">${r.uzName}</p>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 text-xs font-extrabold shrink-0">
+                  ★ ${r.rating}
+                </span>
+              </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-uz-parchment/80 dark:bg-slate-800/60 border-t border-amber-900/10 dark:border-slate-800 flex items-center justify-between gap-2">
+              <button onclick="openPhotoLightbox('${r.id}', '${currentSide}')" class="text-xs font-bold text-uz-turquoise dark:text-teal-300 hover:underline flex items-center gap-1">
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                <span>Full View</span>
+              </button>
+              <button onclick="openRestModal('${r.id}')" class="px-3.5 py-2 rounded-xl bg-uz-terracotta text-white text-xs font-bold hover:opacity-90 transition">
+                ${dict.openVenueBtn}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function openPhotoLightbox(restId, side = 'outside') {
+      state.lightboxRestId = restId;
+      state.lightboxSide = side;
+      updateLightboxContent();
+      const lb = document.getElementById('photo-lightbox');
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closePhotoLightbox() {
+      const lb = document.getElementById('photo-lightbox');
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+      state.lightboxRestId = null;
+    }
+
+    function switchLightboxSide(side) {
+      state.lightboxSide = side;
+      updateLightboxContent();
+    }
+
+    function stepLightbox(delta) {
+      if (!state.lightboxRestId) return;
+      const idx = RESTAURANTS.findIndex(r => r.id === state.lightboxRestId);
+      if (idx === -1) return;
+      if (state.lightboxSide === 'outside' && delta > 0) {
+        state.lightboxSide = 'inside';
+      } else if (state.lightboxSide === 'inside' && delta < 0) {
+        state.lightboxSide = 'outside';
+      } else {
+        const nextIdx = (idx + delta + RESTAURANTS.length) % RESTAURANTS.length;
+        state.lightboxRestId = RESTAURANTS[nextIdx].id;
+        state.lightboxSide = delta > 0 ? 'outside' : 'inside';
+      }
+      updateLightboxContent();
+    }
+
+    function updateLightboxContent() {
+      const r = RESTAURANTS.find(item => item.id === state.lightboxRestId);
+      if (!r) return;
+      const dict = I18N[state.lang] || I18N.en;
+      const isInside = state.lightboxSide === 'inside';
+
+      const imgEl = document.getElementById('lightbox-img');
+      imgEl.removeAttribute('data-fallback-applied');
+      imgEl.src = isInside ? r.insidePhoto : r.outsidePhoto;
+      imgEl.alt = `${r.name} ${isInside ? dict.badgeInside : dict.badgeOutside}`;
+
+      document.getElementById('lightbox-title').textContent = r.name;
+      document.getElementById('lightbox-sub').textContent = `${r.city} • ${r.district}`;
+      document.getElementById('lightbox-caption').textContent = isInside ? r.insideCaption : r.outsideCaption;
+
+      const badge = document.getElementById('lightbox-mode-badge');
+      badge.textContent = isInside ? dict.badgeInside : dict.badgeOutside;
+      badge.className = isInside
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-uz-terracotta text-white'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-uz-turquoise text-white';
+
+      document.getElementById('lb-btn-outside').className = !isInside
+        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-uz-turquoise text-white transition'
+        : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-slate-300 hover:bg-white/20 transition';
+
+      document.getElementById('lb-btn-inside').className = isInside
+        ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-uz-terracotta text-white transition'
+        : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-slate-300 hover:bg-white/20 transition';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (!state.lightboxRestId) return;
+      if (e.key === 'Escape') closePhotoLightbox();
+      else if (e.key === 'ArrowRight') stepLightbox(1);
+      else if (e.key === 'ArrowLeft') stepLightbox(-1);
+    });
+
+    // -----------------------------------------------------------------------
+    // 10. HOTEL DETAIL MODAL & INSTANT ROOM BOOKING SIMULATOR
+    // -----------------------------------------------------------------------
+    function setRestCity(city) {
+      state.restCity = city;
+      updatePillStyles();
+      renderRestaurants();
+    }
+
+    function toggleRestTag(tag) {
+      const idx = state.restTags.indexOf(tag);
+      if (idx > -1) state.restTags.splice(idx, 1);
+      else state.restTags.push(tag);
+      updatePillStyles();
+      renderRestaurants();
+    }
+
+    function resetRestFilters() {
+      state.restCity = 'all';
+      state.restTags = [];
+      document.getElementById('rest-search').value = '';
+      document.getElementById('rest-style-filter').value = 'all';
+      document.getElementById('rest-price-filter').value = 'all';
+      document.getElementById('rest-sort').value = 'rating';
+      updatePillStyles();
+      renderRestaurants();
+    }
+
+    function getFilteredRestaurants() {
+      const q = document.getElementById('rest-search').value.trim().toLowerCase();
+      const style = document.getElementById('rest-style-filter').value;
+      const tier = document.getElementById('rest-price-filter').value;
+      const sort = document.getElementById('rest-sort').value;
+
+      let list = RESTAURANTS.filter(r => {
+        if (state.restCity !== 'all' && r.city !== state.restCity) return false;
+        if (style !== 'all' && r.style !== style) return false;
+        if (tier !== 'all' && r.priceTier !== tier) return false;
+        if (state.restTags.length > 0 && !state.restTags.every(t => r.tags.includes(t))) return false;
+        if (q) {
+          const menuStr = r.menu.map(m => `${m.item} ${m.uz}`).join(' ');
+          const hay = `${r.name} ${r.uzName} ${r.city} ${r.district} ${r.style} ${menuStr}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sort === 'bill-asc') list.sort((a, b) => a.avgBillUsd - b.avgBillUsd);
+      else if (sort === 'bill-desc') list.sort((a, b) => b.avgBillUsd - a.avgBillUsd);
+      else list.sort((a, b) => b.rating - a.rating);
+
+      return list;
+    }
+
+    function renderRestaurants() {
+      const list = getFilteredRestaurants();
+      const grid = document.getElementById('restaurants-grid');
+      document.getElementById('rest-results-count').textContent = `${list.length}`;
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 rounded-3xl p-10 text-center border border-amber-900/10 space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-uz-terracotta mx-auto flex items-center justify-center"><i data-lucide="utensils-crossed" class="w-6 h-6"></i></div>
+            <h3 class="font-serif text-xl font-bold">No matching restaurants found</h3>
+            <button onclick="resetRestFilters()" class="px-4 py-2 rounded-xl bg-uz-terracotta text-white text-xs font-bold">${t('btnReset')}</button>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      grid.innerHTML = list.map(r => {
+        const isFav = state.favorites.includes(r.id);
+        return `
+          <article onclick="openRestModal('${r.id}')" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-silk hover:shadow-xl hover:-translate-y-1 transition-all duration-200 border border-amber-900/10 dark:border-slate-800 flex flex-col justify-between">
+            <div>
+              <!-- Real IRL Food / Choyxona Photo Cover -->
+              <div class="relative h-52 overflow-hidden bg-slate-900">
+                <img
+                  src="${r.photos[0]}"
+                  onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMG}'"
+                  alt="${r.name} — ${r.city}"
+                  loading="lazy"
+                  class="venue-photo w-full h-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-black/25"></div>
+
+                <div class="absolute top-3.5 inset-x-3.5 flex items-start justify-between gap-2">
+                  <span class="px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white text-[11px] font-bold">${r.city} • ${r.priceTier}</span>
+                  <button onclick="toggleFavorite('${r.id}', event)" aria-label="Save favorite" class="w-8 h-8 rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-md flex items-center justify-center transition">
+                    <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-white'}"></i>
+                  </button>
+                </div>
+
+                <div class="absolute bottom-3.5 inset-x-4 text-white">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="inline-block px-2 py-0.5 rounded-md bg-amber-300 text-uz-ink text-[10px] font-extrabold uppercase tracking-wider">${r.badge}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-black/50 backdrop-blur-sm text-[10px] font-bold text-amber-200">📷 ${r.photos.length}</span>
+                  </div>
+                  <h3 class="font-serif text-xl font-bold leading-snug group-hover:text-amber-200 transition">${r.name}</h3>
+                  <p class="text-[11px] text-amber-100/90 italic">${r.uzName}</p>
+                </div>
+              </div>
+
+              <div class="p-5 space-y-3">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="inline-flex items-center gap-1 font-bold text-amber-600 dark:text-amber-400">
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i>
+                    ${r.rating} <span class="text-slate-400 font-medium">(${r.reviews})</span>
+                  </span>
+                  <span class="text-[11px] font-bold text-uz-terracotta dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded-md">${r.style}</span>
+                </div>
+
+                <div class="flex items-start gap-1.5 text-xs text-slate-600 dark:text-slate-300">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-uz-turquoise shrink-0 mt-0.5"></i>
+                  <span>${r.landmarkDist}</span>
+                </div>
+
+                <!-- Signature Dish Highlight Box -->
+                <div class="p-2.5 rounded-xl bg-uz-sand/70 dark:bg-slate-800/80 border border-amber-900/10 flex items-center justify-between gap-2 text-xs">
+                  <div class="truncate">
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block">${t('sigDish')}</span>
+                    <span class="font-bold text-uz-ink dark:text-amber-200">${r.menu[0].item}</span>
+                  </div>
+                  <span class="font-extrabold text-uz-terracotta dark:text-amber-300 shrink-0">${formatMoney(r.menu[0].usd)}</span>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5">
+                  ${r.tags.map(t => `<span class="px-2 py-0.5 rounded-md bg-teal-50/80 dark:bg-slate-800 text-[10px] font-semibold text-uz-turquoise dark:text-teal-300">${t}</span>`).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="px-5 py-3.5 bg-uz-parchment/80 dark:bg-slate-800/60 border-t border-amber-900/10 dark:border-slate-800 flex items-center justify-between">
+              <div>
+                <span class="text-[10px] uppercase font-bold text-slate-400 block">${t('avgBill')}</span>
+                <span class="font-extrabold text-base text-uz-terracotta dark:text-amber-300">~${formatMoney(r.avgBillUsd)}</span>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-uz-terracotta text-white text-xs font-bold group-hover:opacity-90 transition">
+                <span>${t('btnMenuTable')}</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5 rtl:rotate-180"></i>
+              </span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. RESTAURANT DETAIL MODAL, OUTSIDE/INSIDE TOGGLE & RESERVATION
+    // -----------------------------------------------------------------------
+    function setModalVenuePhoto(restId, side) {
+      const r = RESTAURANTS.find(item => item.id === restId);
+      if (!r) return;
+      const imgEl = document.getElementById('rest-modal-preview-img');
+      const capEl = document.getElementById('rest-modal-preview-cap');
+      const btnOut = document.getElementById('rm-tab-outside');
+      const btnIn = document.getElementById('rm-tab-inside');
+      if (!imgEl || !capEl) return;
+
+      imgEl.removeAttribute('data-fallback-applied');
+      if (side === 'inside') {
+        imgEl.src = r.insidePhoto;
+        capEl.textContent = r.insideCaption;
+        btnIn.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-uz-terracotta text-white';
+        btnOut.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-uz-sand dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      } else {
+        imgEl.src = r.outsidePhoto;
+        capEl.textContent = r.outsideCaption;
+        btnOut.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-uz-turquoise text-white';
+        btnIn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-uz-sand dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+      }
+    }
+
+    function openRestModal(restId) {
+      const r = RESTAURANTS.find(item => item.id === restId);
+      if (!r) return;
+
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      const modalContent = document.getElementById('rest-modal-content');
+      modalContent.innerHTML = `
+        <div class="relative h-52 overflow-hidden bg-slate-900 flex flex-col justify-between p-6 text-white">
+          <img src="${r.photos[0]}" alt="${r.name}" onerror="handleImgFallback(this)" class="absolute inset-0 w-full h-full object-cover opacity-55" />
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-black/40"></div>
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-black/50 backdrop-blur-md text-xs font-bold border border-white/20">${r.city} • ${r.style} (${r.priceTier})</span>
+            <button onclick="closeModal('rest-modal')" class="w-9 h-9 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center transition">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <div class="relative z-10">
+            <span class="px-2 py-0.5 rounded bg-amber-300 text-uz-ink text-[10px] font-extrabold uppercase">${r.badge}</span>
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold mt-1">${r.name}</h3>
+            <p class="text-xs text-amber-100 italic">${r.uzName} — ${r.district}</p>
+          </div>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <!-- Interactive Outside & Inside View Switcher inside Modal -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-serif text-lg font-bold">Outside & Inside Look</h4>
+              <div class="flex items-center gap-1.5">
+                <button id="rm-tab-outside" onclick="setModalVenuePhoto('${r.id}', 'outside')" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-uz-turquoise text-white">Outside</button>
+                <button id="rm-tab-inside" onclick="setModalVenuePhoto('${r.id}', 'inside')" class="px-3 py-1 rounded-lg text-xs font-bold bg-uz-sand dark:bg-slate-800 text-slate-600 dark:text-slate-300">Inside</button>
+              </div>
+            </div>
+            <div class="relative rounded-2xl overflow-hidden border border-amber-900/15 dark:border-slate-700 bg-slate-900">
+              <img id="rest-modal-preview-img" src="${r.outsidePhoto}" alt="${r.name} Outside" onerror="handleImgFallback(this)" class="w-full h-48 sm:h-56 object-cover" />
+              <div class="p-3 bg-uz-sand/80 dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-200" id="rest-modal-preview-cap">${r.outsideCaption}</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-2xl bg-uz-sand/70 dark:bg-slate-800 text-xs">
+            <div class="flex items-center gap-2 font-bold">
+              <i data-lucide="clock" class="w-4 h-4 text-uz-terracotta"></i>
+              <span>Hours: ${r.hours}</span>
+            </div>
+            <div class="flex items-center gap-2 font-bold">
+              <i data-lucide="map-pin" class="w-4 h-4 text-uz-turquoise"></i>
+              <span>${r.landmarkDist}</span>
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${r.description}</p>
+
+          <!-- Signature Menu List -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-serif text-xl font-bold">Signature Menu & Local Prices</h4>
+              <span class="text-xs font-bold text-slate-400">Currency: ${state.currency}</span>
+            </div>
+            <div class="divide-y divide-slate-200 dark:divide-slate-800 rounded-2xl border border-amber-900/10 dark:border-slate-800 overflow-hidden bg-uz-parchment/50 dark:bg-slate-800/40">
+              ${r.menu.map(m => `
+                <div class="p-3.5 flex items-start justify-between gap-4">
+                  <div>
+                    <div class="font-bold text-sm text-uz-ink dark:text-white">${m.item} <span class="text-xs font-normal italic text-uz-turquoise dark:text-teal-300">(${m.uz})</span></div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${m.desc}</p>
+                  </div>
+                  <span class="font-extrabold text-sm text-uz-terracotta dark:text-amber-300 shrink-0">${formatMoney(m.usd)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Cultural Tip -->
+          <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300/60 dark:border-amber-800/60 text-xs flex items-start gap-2.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-uz-gold shrink-0 mt-0.5"></i>
+            <div><strong class="text-amber-900 dark:text-amber-300">Insider Tip:</strong> <span class="text-slate-700 dark:text-slate-300">${r.tip}</span></div>
+          </div>
+
+          <!-- Table Reservation Simulator -->
+          <div class="p-5 rounded-3xl bg-uz-parchment dark:bg-slate-800/90 border-2 border-uz-terracotta/30 space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="font-serif text-xl font-bold text-uz-terracotta dark:text-amber-300">Reserve a Table / Tapchan</h4>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">Instant Confirmation</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="font-bold text-slate-500 block mb-1">Dining Date</label>
+                <input type="date" id="rest-book-date" value="${todayStr}" class="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold" />
+              </div>
+              <div>
+                <label class="font-bold text-slate-500 block mb-1">Time Slot</label>
+                <select id="rest-book-time" class="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold">
+                  <option value="12:30 PM (Lunch Plov)">12:30 PM (Lunch Plov)</option>
+                  <option value="02:00 PM (Afternoon Tea)">02:00 PM (Afternoon Tea)</option>
+                  <option value="07:00 PM (Sunset Dinner)" selected>07:00 PM (Sunset Dinner)</option>
+                  <option value="08:30 PM (Evening Dinner)">08:30 PM (Evening Dinner)</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold text-slate-500 block mb-1">Party Size</label>
+                <select id="rest-book-party" class="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold">
+                  <option value="2 Guests" selected>2 Guests</option>
+                  <option value="4 Guests">4 Guests</option>
+                  <option value="6 Guests">6 Guests</option>
+                  <option value="8+ Group">8+ Group</option>
+                </select>
+              </div>
+              <div>
+                <label class="font-bold text-slate-500 block mb-1">Seating Preference</label>
+                <select id="rest-book-seating" class="w-full p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold">
+                  <option value="Rooftop / Open Terrace">Rooftop / Open Terrace</option>
+                  <option value="Traditional Wooden Tapchan">Traditional Wooden Tapchan</option>
+                  <option value="Shaded Garden Courtyard">Shaded Garden Courtyard</option>
+                  <option value="Indoor Heritage Hall">Indoor Heritage Hall</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs text-slate-500">
+                Est. spend: <strong class="text-uz-ink dark:text-white">~${formatMoney(r.avgBillUsd)} / person</strong> (Pay at venue)
+              </div>
+              <button onclick="confirmRestBooking('${r.id}')" class="px-6 py-3 rounded-2xl bg-uz-terracotta hover:opacity-95 text-white font-extrabold text-sm shadow-md transition">
+                Reserve Table Now
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('rest-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function confirmRestBooking(restId) {
+      const r = RESTAURANTS.find(item => item.id === restId);
+      const date = document.getElementById('rest-book-date').value;
+      const time = document.getElementById('rest-book-time').value;
+      const party = document.getElementById('rest-book-party').value;
+      const seating = document.getElementById('rest-book-seating').value;
+
+      const code = 'UZD-' + Math.floor(100000 + Math.random() * 900000);
+      state.bookings.unshift({
+        bookingId: code,
+        category: 'restaurant',
+        venueId: r.id,
+        venueName: r.name,
+        city: r.city,
+        subtitle: seating,
+        dateInfo: `${date} • ${time}`,
+        guests: party,
+        totalUsd: r.avgBillUsd * (parseInt(party, 10) || 2)
+      });
+
+      savePersistedData();
+      closeModal('rest-modal');
+      showToast(`Table reserved at ${r.name}! Code: ${code}`);
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // -----------------------------------------------------------------------
+    // 12. INTERACTIVE LEAFLET MAP WITH REAL IRL PHOTO POPUPS
+    // -----------------------------------------------------------------------
+    function initMap() {
+      if (state.mapInstance) return;
+      if (typeof L === 'undefined') return;
+
+      state.mapInstance = L.map('hospitality-map').setView(CITY_COORDS.all.center, CITY_COORDS.all.zoom);
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        maxZoom: 19
+      }).addTo(state.mapInstance);
+
+      updateMapMarkers();
+      renderDistrictGuide();
+    }
+
+    function updateMapMarkers() {
+      if (!state.mapInstance) return;
+
+      state.mapMarkers.forEach(m => state.mapInstance.removeLayer(m));
+      state.mapMarkers = [];
+
+      const showHotels = document.getElementById('map-show-hotels').checked;
+      const showRest = document.getElementById('map-show-rest').checked;
+
+      if (showHotels) {
+        HOTELS.forEach(h => {
+          const icon = L.divIcon({
+            className: 'custom-div-icon',
+            html: `<div class="pin-hotel w-8 h-8 text-xs font-bold">🏨</div>`,
+            iconSize: [32, 32],
+            iconAnchor: [16, 16]
+          });
+          const marker = L.marker(h.coords, { icon }).addTo(state.mapInstance);
+          marker.bindPopup(`
+            <div style="width:210px;font-family:sans-serif;">
+              <img src="${h.photos[0]}" onerror="this.onerror=null;this.src='${FALLBACK_HOTEL_IMG}'" style="width:100%;height:90px;object-fit:cover;border-radius:10px;margin-bottom:6px;" />
+              <span style="font-size:10px;font-weight:800;color:#0D7377;text-transform:uppercase;">${h.city} • Hotel</span>
+              <div style="font-weight:800;font-size:13px;margin:2px 0;">${h.name}</div>
+              <div style="font-size:11px;color:#555;margin-bottom:6px;">${h.landmarkDist}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="color:#0D7377;">${formatMoney(h.baseUsd)}/night</strong>
+                <button onclick="openHotelModal('${h.id}')" style="background:#0D7377;color:#fff;border:none;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">${t('btnViewBook')}</button>
+              </div>
+            </div>
+          `);
+          state.mapMarkers.push(marker);
+        });
+      }
+
+      if (showRest) {
+        RESTAURANTS.forEach(r => {
+          const icon = L.divIcon({
+            className: 'custom-div-icon',
+            html: `<div class="pin-restaurant w-8 h-8 text-xs font-bold">🍲</div>`,
+            iconSize: [32, 32],
+            iconAnchor: [16, 16]
+          });
+          const marker = L.marker(r.coords, { icon }).addTo(state.mapInstance);
+          marker.bindPopup(`
+            <div style="width:210px;font-family:sans-serif;">
+              <img src="${r.photos[0]}" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMG}'" style="width:100%;height:90px;object-fit:cover;border-radius:10px;margin-bottom:6px;" />
+              <span style="font-size:10px;font-weight:800;color:#C84B31;text-transform:uppercase;">${r.city} • ${r.style}</span>
+              <div style="font-weight:800;font-size:13px;margin:2px 0;">${r.name}</div>
+              <div style="font-size:11px;color:#555;margin-bottom:6px;">${r.landmarkDist}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="color:#C84B31;">~${formatMoney(r.avgBillUsd)}</strong>
+                <button onclick="openRestModal('${r.id}')" style="background:#C84B31;color:#fff;border:none;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;">${t('btnMenuTable')}</button>
+              </div>
+            </div>
+          `);
+          state.mapMarkers.push(marker);
+        });
+      }
+    }
+
+    function flyToCity(cityName) {
+      if (!state.mapInstance) return;
+      const target = CITY_COORDS[cityName] || CITY_COORDS.all;
+      state.mapInstance.flyTo(target.center, target.zoom, { duration: 1.2 });
+    }
+
+    function renderDistrictGuide() {
+      const districts = [
+        { city: 'Samarkand', img: PHOTOS.registan, hub: 'Registan & Bibi-Khanym Quarter', stay: 'Bibi-Khanym Hotel (150m)', dine: 'Emirhan Rooftop Terrace (250m)', note: 'Best area for sunrise dome views and walking to Siab Bazaar.' },
+        { city: 'Bukhara', img: PHOTOS.bukharaArch, hub: 'Lyabi-Hauz & Trading Domes', stay: 'Komil Bukhara Boutique (4 min)', dine: 'Old Bukhara Restaurant (2 min)', note: 'Car-free historic center packed with chaikhanas and hammams.' },
+        { city: 'Khiva', img: PHOTOS.khivaMinaret, hub: 'Itchan Kala Walled Citadel', stay: 'Orient Star Khiva (Inside Madrasah)', dine: 'Terrassa Cafe (50m from Kuhna Ark)', note: 'Stay inside the mud-brick walls for magical lantern-lit evenings.' },
+        { city: 'Tashkent', img: PHOTOS.tashkentCity, hub: 'Amir Timur & Navoi Boulevard', stay: 'Hyatt Regency Tashkent (400m)', dine: 'Afsona Restaurant (8 min walk)', note: 'Leafy boulevards, blue-line metro stations, and modern Uzbek dining.' },
+        { city: 'Tashkent', img: PHOTOS.plovKazan, hub: 'Chorsu Dome & TV Tower North', stay: 'Art Eco Hotel Tashkent', dine: 'Besh Qozon Plov Center (150m)', note: 'Must-visit culinary trail for lunchtime wedding plov and street samsa.' },
+        { city: 'Fergana Valley', img: PHOTOS.silkTextiles, hub: 'Margilan Silk District', stay: 'Atlas Boutique Hotel Margilan', dine: 'Sayilgoh Choyxona Margilan', note: 'Gateway to Yodgorlik silk weavers and Rishtan ceramic masters.' }
+      ];
+
+      document.getElementById('district-guide-grid').innerHTML = districts.map(d => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-sm border border-amber-900/10 dark:border-slate-800 flex flex-col justify-between">
+          <div>
+            <div class="h-32 overflow-hidden relative">
+              <img src="${d.img}" onerror="this.onerror=null;this.src='${FALLBACK_HOTEL_IMG}'" alt="${d.hub}" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+              <span class="absolute bottom-2.5 start-3 px-2.5 py-0.5 rounded-full bg-uz-turquoise text-white text-xs font-extrabold">${d.city}</span>
+            </div>
+            <div class="p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="font-serif font-bold text-base">${d.hub}</h4>
+                <button onclick="flyToCity('${d.city}')" class="text-xs font-bold text-uz-terracotta hover:underline shrink-0">Zoom →</button>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${d.note}</p>
+            </div>
+          </div>
+          <div class="px-4 py-3 bg-uz-parchment/70 dark:bg-slate-800/60 border-t border-slate-100 dark:border-slate-800 space-y-1 text-xs">
+            <div><strong class="text-uz-turquoise">🏨</strong> ${d.stay}</div>
+            <div><strong class="text-uz-terracotta">🍲</strong> ${d.dine}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 13. SAVED FAVORITES & MY BOOKINGS RENDERER
+    // -----------------------------------------------------------------------
+    function cancelBooking(bookingId) {
+      state.bookings = state.bookings.filter(b => b.bookingId !== bookingId);
+      savePersistedData();
+      renderSavedAndBookings();
+      showToast(`Cancelled ${bookingId}`, 'info');
+    }
+
+    function renderSavedAndBookings() {
+      const bList = document.getElementById('bookings-list');
+      if (state.bookings.length === 0) {
+        bList.innerHTML = `
+          <div class="col-span-full p-8 rounded-2xl bg-uz-parchment dark:bg-slate-800/60 border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
+            <p class="font-serif text-lg font-bold">No active reservations yet</p>
+            <p class="text-xs text-slate-500">Open any hotel or restaurant card to book a room or reserve a tapchan table.</p>
+          </div>
+        `;
+      } else {
+        bList.innerHTML = state.bookings.map(b => `
+          <div class="p-5 rounded-2xl bg-uz-parchment dark:bg-slate-800 border-s-4 ${b.category === 'hotel' ? 'border-uz-turquoise' : 'border-uz-terracotta'} flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 text-[10px] font-extrabold uppercase tracking-wider ${b.category === 'hotel' ? 'text-uz-turquoise' : 'text-uz-terracotta'}">
+                  ${b.category === 'hotel' ? '🏨 Hotel Voucher' : '🍲 Table Reservation'} • ${b.bookingId}
+                </span>
+                <h4 class="font-serif font-bold text-lg mt-1">${b.venueName}</h4>
+                <p class="text-xs text-slate-500">${b.city} • ${b.subtitle}</p>
+              </div>
+              <button onclick="cancelBooking('${b.bookingId}')" class="text-xs text-rose-600 hover:underline font-bold">Cancel</button>
+            </div>
+            <div class="pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+              <span><strong>${b.dateInfo}</strong> (${b.guests})</span>
+              <span class="font-extrabold text-sm text-uz-ink dark:text-amber-300">${b.category === 'hotel' ? formatMoney(b.totalUsd) : '~' + formatMoney(b.totalUsd)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const favGrid = document.getElementById('favorites-grid');
+      updateBadges();
+
+      if (state.favorites.length === 0) {
+        favGrid.innerHTML = `
+          <div class="col-span-full p-8 rounded-2xl bg-uz-parchment dark:bg-slate-800/60 border border-dashed border-slate-300 dark:border-slate-700 text-center">
+            <p class="text-xs text-slate-500">${t('favSub')}</p>
+          </div>
+        `;
+        return;
+      }
+
+      favGrid.innerHTML = state.favorites.map(favId => {
+        const hotel = HOTELS.find(h => h.id === favId);
+        if (hotel) {
+          return `
+            <div onclick="openHotelModal('${hotel.id}')" class="cursor-pointer p-3.5 rounded-2xl bg-uz-parchment dark:bg-slate-800 border border-amber-900/10 flex items-center justify-between gap-3 hover:border-uz-turquoise transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="${hotel.photos[0]}" onerror="this.onerror=null;this.src='${FALLBACK_HOTEL_IMG}'" alt="${hotel.name}" class="w-14 h-14 rounded-xl object-cover shrink-0" />
+                <div class="truncate">
+                  <span class="text-[10px] font-extrabold uppercase text-uz-turquoise">🏨 ${hotel.city}</span>
+                  <h4 class="font-serif font-bold text-sm truncate">${hotel.name}</h4>
+                  <p class="text-xs text-slate-500">${formatMoney(hotel.baseUsd)}/night • ⭐ ${hotel.rating}</p>
+                </div>
+              </div>
+              <button onclick="toggleFavorite('${hotel.id}', event)" class="p-2 rounded-full bg-white dark:bg-slate-900 text-rose-500 shadow-sm shrink-0">
+                <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+              </button>
+            </div>
+          `;
+        }
+        const rest = RESTAURANTS.find(r => r.id === favId);
+        if (rest) {
+          return `
+            <div onclick="openRestModal('${rest.id}')" class="cursor-pointer p-3.5 rounded-2xl bg-uz-parchment dark:bg-slate-800 border border-amber-900/10 flex items-center justify-between gap-3 hover:border-uz-terracotta transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="${rest.photos[0]}" onerror="this.onerror=null;this.src='${FALLBACK_FOOD_IMG}'" alt="${rest.name}" class="w-14 h-14 rounded-xl object-cover shrink-0" />
+                <div class="truncate">
+                  <span class="text-[10px] font-extrabold uppercase text-uz-terracotta">🍲 ${rest.city}</span>
+                  <h4 class="font-serif font-bold text-sm truncate">${rest.name}</h4>
+                  <p class="text-xs text-slate-500">~${formatMoney(rest.avgBillUsd)} • ⭐ ${rest.rating}</p>
+                </div>
+              </div>
+              <button onclick="toggleFavorite('${rest.id}', event)" class="p-2 rounded-full bg-white dark:bg-slate-900 text-rose-500 shadow-sm shrink-0">
+                <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+              </button>
+            </div>
+          `;
+        }
+        return '';
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // -----------------------------------------------------------------------
+    // 14. INITIALIZATION ON WINDOW LOAD
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initCityPills();
+      setCurrency('USD');
+      setLanguage('en');
+      switchTab('hotels');
+      updateBadges();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
